@@ -1,0 +1,27 @@
+import { domain } from '../define.js';
+export default domain('intl', 'International Relations and External Markets', (d) => {
+  d.price('worldFood', 'World food price', 'index', 100, 10, 1000, 'Shared external market.', '', 'world: mean-reverting + events (shared)');
+  d.price('worldFuel', 'World fuel price', 'index', 100, 10, 1000, 'Shared external market.', '', 'world: mean-reverting + events (shared)');
+  d.price('worldMaterials', 'World materials price', 'index', 100, 10, 1000, 'Shared external market.', '', 'world: mean-reverting + events (shared)');
+  d.price('worldGoods', 'World goods price', 'index', 100, 10, 1000, 'Shared external market.', '', 'world: mean-reverting + events (shared)');
+  d.index('worldDemand', 'World demand', 'index', 100, 5, 400, 'External demand for local exports.', '', 'world: business cycle + events (shared)');
+  d.rate('worldInterest', 'World interest rate', '%/yr', 7, 0, 40, 'Base rate for lending.', '', 'world (shared)');
+  d.index('supplyDisruption', 'Supply disruption', 'index', 0, 0, 100, 'Severity of outside logistics disruption.', '', 'world events (shared)');
+  d.index('diseasePressure', 'Outside disease pressure', 'index', 5, 0, 100, 'Infection risk from outside.', '', 'world events (shared)');
+  d.index('migrationPressure', 'Outside migration pressure', 'index', 100, 0, 500, 'People looking to resettle; 100 is normal.', '', 'world events (shared)');
+  d.index('investorAppetite', 'Investor appetite', 'index', 100, 0, 400, 'Outside capital looking for projects.', '', 'world events (shared)');
+  d.index('techOpportunity', 'Technology opportunity', 'index', 0, 0, 100, 'Breakthroughs available to adopt.', '', 'world events (shared)');
+  d.index('externalThreat', 'External threat', 'index', 5, 0, 100, 'Banditry, smuggling and border pressure.', '', 'world events (shared)');
+  d.count('treaties', 'Treaties in force', 'treaties', 0, 0, null, 'Active agreements with other civilizations.', '', 'diplomacy');
+  d.index('relations', 'Average relations', 'index', 50, 0, 100, 'Mean standing with the other civilizations.', 'treaties sanctions', 'diplomacy');
+  d.index('alliances', 'Defence cooperation', 'index', 0, 0, 100, 'Security from defence pacts.', 'treaties', 'diplomacy');
+  d.count('sanctions', 'Sanctions faced', 'count', 0, 0, null, 'Civilizations sanctioning this one.', 'relations', 'diplomacy');
+  d.index('tradeAccess', 'Trade access', 'index', 100, 0, 300, 'Effect of agreements and sanctions on export reach.', 'treaties sanctions', 'diplomacy');
+  d.index('reputation', 'Reputation', 'index', 50, 0, 100, 'Reliability as a partner.', 'relations fin.creditRating gov.stability', 'diplomacy: partial adjustment');
+  d.flow('foreignInvestment', 'Foreign investment', 'INR/day', 0, 0, null, 'Outside capital received by local firms.', 'investorAppetite econ.businessConfidence reputation', 'firms: inflow of outside capital');
+  d.flow('remittances', 'Remittances', 'INR/day', 0, 0, null, 'Money sent home by former residents.', 'pop.total worldDemand', 'households');
+  d.flow('interTown', 'Net flow from other towns', 'INR/day', 0, null, null, 'Payments received from other towns minus payments made.', 'treaties', 'diplomacy: sums to zero across towns');
+  d.lever('budget', 'Foreign affairs budget', 'INR/day', 500, 0, 400000, 'Envoys, trade missions and negotiation.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Foreign affairs spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('remittanceRate', 'Remittance rate', 'INR/person/day', 9, 0, null, 'Average remittance per resident.');
+});

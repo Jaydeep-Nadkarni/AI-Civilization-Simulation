@@ -1,0 +1,27 @@
+import { domain } from '../define.js';
+export default domain('ind', 'Manufacturing and Industry', (d) => {
+  d.flow('output', 'Goods output', 'units/day', 0, 0, null, 'Manufactured goods produced today.', 'capacity labour.industrial energy.industryRatio materialStock', 'industry: capacity x staffing^a x energy x inputs x productivity');
+  d.flow('capacity', 'Goods capacity', 'units/day', 0, 0, null, 'Output at full staffing and reference productivity.', '', 'buildings: sum of operational plants');
+  d.rate('utilisation', 'Capacity utilisation', '%', 75, 0, 200, 'Output over capacity.', 'output capacity', 'industry');
+  d.stock('goodsStock', 'Goods inventory', 'units', 2400, 0, null, 'Finished goods awaiting sale.', 'output goodsSold goodsExported', 'industry: +output -local sales -exports');
+  d.flow('goodsSold', 'Goods sold locally', 'units/day', 0, 0, null, 'Local sales of locally made goods.', 'goodsDemand goodsStock', 'households: demand limited by stock');
+  d.flow('goodsDemand', 'Local goods demand', 'units/day', 0, 0, null, 'What households want to buy at current prices.', 'econ.consumption goodsPrice', 'households: budget share / price');
+  d.flow('goodsExported', 'Goods exported', 'units/day', 0, 0, null, 'Goods sold outside the town.', 'goodsStock trade.exportDemand trade.logisticsIndex', 'trade: demand limited by stock and freight');
+  d.price('goodsPrice', 'Goods price', 'INR/unit', 640, 1, null, 'Average price of manufactured goods.', 'unitCost goodsStock intl.worldGoods', 'prices: markup over cost + inventory pressure');
+  d.price('unitCost', 'Unit production cost', 'INR/unit', 0, 0, null, 'Labour, material and energy cost per unit.', 'materialCost labour.wageIndex energy.tariff', 'industry');
+  d.stock('materialStock', 'Raw material inventory', 'days', 20, 0, 90, 'Days of production covered by raw materials.', 'trade.logisticsIndex', 'industry: +deliveries -use');
+  d.flow('materialCost', 'Raw material cost', 'INR/day', 0, 0, null, 'Imported inputs used today.', 'output intl.worldMaterials', 'industry');
+  d.count('jobs', 'Industrial jobs', 'jobs', 0, 0, null, 'Positions in plants.', '', 'buildings: sum');
+  d.rate('defects', 'Defect rate', '%', 4, 0, 50, 'Output lost to quality problems.', 'labour.skilledShare tech.level', 'industry');
+  d.rate('automation', 'Automation', '%', 12, 0, 100, 'Share of tasks automated; raises output per worker.', 'tech.level budget', 'industry: slow adjustment');
+  d.index('equipment', 'Equipment condition', 'index', 74, 0, 100, 'Condition of machinery.', 'econ.businessConfidence', 'industry: wear offset by reinvestment');
+  d.rate('accidentRisk', 'Accident risk', '%/yr', 12, 0, 100, 'Chance per year of a serious industrial accident.', 'labour.safety equipment utilisation', 'industry: hazard function');
+  d.flow('exportRevenue', 'Goods export revenue', 'INR/day', 0, 0, null, 'Income from exported goods.', 'goodsExported goodsPrice', 'trade');
+  d.flow('operatingProfit', 'Business operating profit', 'INR/day', 0, null, null, 'Profit of all local firms before tax.', 'econ.consumption labour.wageIndex materialCost', 'firms: revenue - costs');
+  d.lever('incentiveRate', 'Investment incentive', '%', 0, 0, 30, 'Share of private project cost paid by the treasury.', '', 'action set_policy');
+  d.lever('budget', 'Industry budget', 'INR/day', 1500, 0, 400000, 'Productivity and supplier development programmes.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Industry programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('materialPerUnit', 'Raw material per unit', 'INR', 235, 0, null, 'Reference material cost per unit at world price 100.');
+  d.coef('energyPerUnit', 'Energy per unit', 'kWh', 8, 0, null, 'Energy needed per unit.');
+  d.coef('markup', 'Target markup', 'ratio', 0.24, 0, 2, 'Margin over unit cost.');
+});

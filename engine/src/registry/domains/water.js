@@ -1,0 +1,28 @@
+import { domain } from '../define.js';
+export default domain('water', 'Water and Sanitation', (d) => {
+  d.stock('reservoir', 'Reservoir storage', 'kL', 46000, 0, null, 'Surface water in storage.', 'inflow served agri.irrigation evaporation', 'water: +inflow -withdrawal -evaporation');
+  d.stock('reservoirCapacity', 'Reservoir capacity', 'kL', 60000, 0, null, 'Maximum storage.', '', 'buildings: base + reservoirs');
+  d.rate('reservoirLevel', 'Reservoir level', '%', 77, 0, 100, 'Storage over capacity.', 'reservoir reservoirCapacity', 'water');
+  d.stock('groundwater', 'Groundwater', 'index', 70, 0, 100, 'Aquifer level.', 'groundwaterUse env.rainfall', 'water: recharge - extraction');
+  d.flow('groundwaterUse', 'Groundwater extraction', 'kL/day', 0, 0, null, 'Water pumped from the aquifer.', 'demand groundwater', 'water');
+  d.flow('inflow', 'Reservoir inflow', 'kL/day', 0, 0, null, 'Runoff captured.', 'env.rainfall catchment', 'water: rain x catchment');
+  d.flow('evaporation', 'Evaporation', 'kL/day', 0, 0, null, 'Loss from the reservoir surface.', 'reservoir env.temperature', 'water');
+  d.flow('demand', 'Water demand', 'kL/day', 0, 0, null, 'Potable demand.', 'pop.total ind.output tariff rationing', 'water');
+  d.flow('served', 'Water supplied', 'kL/day', 0, 0, null, 'Potable water delivered.', 'demand treatmentCapacity reservoir', 'water: least of demand, treatment and source');
+  d.flow('treatmentCapacity', 'Treatment capacity', 'kL/day', 0, 0, null, 'Potable water that can be treated.', 'energy.reliability', 'buildings: water works');
+  d.rate('supplyRatio', 'Water supply ratio', 'ratio', 1, 0, 1, 'Supplied over demanded.', 'served demand', 'water');
+  d.rate('coverage', 'Piped water coverage', '%', 84, 0, 100, 'Buildings on the network.', 'programmeSpend', 'water: network against buildings');
+  d.index('quality', 'Water quality', 'index', 66, 0, 100, 'Safety of drinking water.', 'treatmentCapacity env.pollution programmeSpend', 'water: partial adjustment');
+  d.index('sanitation', 'Sanitation', 'index', 52, 0, 100, 'Sewage and hygiene.', 'sewageCapacity programmeSpend', 'water: partial adjustment');
+  d.flow('sewageCapacity', 'Sewage capacity', 'kL/day', 0, 0, null, 'Sewage that can be treated.', '', 'buildings');
+  d.rate('leaks', 'Network leakage', '%', 18, 0, 80, 'Water lost in pipes.', 'programmeSpend infra.condition', 'water: slow adjustment');
+  d.index('sustainability', 'Water sustainability', 'index', 60, 0, 100, 'Storage, aquifer and leakage combined.', 'reservoirLevel groundwater leaks', 'water');
+  d.rate('daysOfWater', 'Days of water', 'days', 150, 0, 9999, 'How long storage lasts without rain.', 'reservoir served agri.irrigation', 'water');
+  d.lever('tariff', 'Water tariff', 'INR/kL', 22, 0, 150, 'Price users pay.', '', 'action set_policy');
+  d.lever('rationing', 'Water rationing', '%', 0, 0, 60, 'Mandatory cut in potable and farm use.', '', 'action set_policy');
+  d.lever('budget', 'Water budget', 'INR/day', 2000, 0, 400000, 'Pipes, quality and sanitation programmes.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Water programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('catchment', 'Catchment yield', 'kL/mm', 92, 0, null, 'Runoff captured per millimetre of rain.');
+  d.coef('perCapitaUse', 'Household water use', 'kL/person/day', 0.135, 0, 2, 'Reference use per resident.');
+  d.coef('groundwaterLimit', 'Aquifer yield', 'kL/day', 170, 0, null, 'Maximum extraction at a full aquifer.');
+});

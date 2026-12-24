@@ -1,0 +1,28 @@
+import { domain } from '../define.js';
+export default domain('edu', 'Education and Research', (d) => {
+  d.index('index', 'Education index', 'index', 52, 0, 100, 'Enrolment, quality, literacy and skills.', 'enrolment quality literacy labour.skilledShare', 'education: weighted mean, partial adjustment');
+  d.count('capacity', 'School places', 'pupils', 0, 0, null, 'Pupils schools can hold.', '', 'buildings: schools');
+  d.count('pupils', 'Pupils enrolled', 'pupils', 0, 0, null, 'Children in school.', 'pop.age6to17 capacity enrolment', 'education');
+  d.rate('enrolment', 'School enrolment', '%', 74, 0, 100, 'Share of school-age children enrolled.', 'capacity tuitionSupport social.povertyRate', 'education: demand limited by places');
+  d.rate('pupilTeacherRatio', 'Pupils per teacher', 'pupils', 22, 0, null, 'Class load.', 'pupils labour.teachers', 'education');
+  d.index('quality', 'Teaching quality', 'index', 52, 0, 100, 'Learning per year of school.', 'pupilTeacherRatio programmeSpend', 'education: partial adjustment');
+  d.rate('literacy', 'Adult literacy', '%', 74, 0, 100, 'Literate share of adults.', 'enrolment quality', 'education: slow accumulation');
+  d.count('universityCapacity', 'University places', 'students', 0, 0, null, 'Students universities can hold.', '', 'buildings: universities');
+  d.count('students', 'University students', 'students', 0, 0, null, 'Adults in higher education.', 'universityCapacity pop.age18to34', 'education');
+  d.flow('graduates', 'New skilled workers', 'people/day', 0, 0, null, 'People gaining skilled status, from university and training.', 'students labour.trainingPlaces quality', 'education');
+  d.stock('attainment', 'Years of schooling', 'years', 7.2, 0, 20, 'Average completed schooling of adults.', 'enrolment students', 'education: slow accumulation');
+  d.rate('dropout', 'Dropout rate', '%/yr', 7, 0, 100, 'Pupils leaving early.', 'social.povertyRate quality', 'education');
+  d.index('childcare', 'Childcare availability', 'index', 30, 0, 100, 'Lets parents work; raises participation.', 'programmeSpend enrolment', 'education: partial adjustment');
+  d.index('researchCapacity', 'Research capacity', 'index', 12, 0, 100, 'University and scientist base that research spending needs.', 'universityCapacity labour.scientists', 'education');
+  d.rate('adultLearning', 'Adult learning', '%', 0, 0, 100, 'Labour force in training.', 'labour.trainingPlaces', 'education');
+  d.index('schoolCondition', 'School condition', 'index', 80, 0, 100, 'Average condition of education buildings.', 'infra.condition', 'buildings');
+  d.rate('teacherGap', 'Teacher gap', '%', 0, 0, 100, 'Unfilled share of required teachers.', 'labour.teachers pupils', 'education');
+  d.index('digitalAccess', 'Digital learning', 'index', 20, 0, 100, 'Access to digital learning.', 'tech.digitalisation programmeSpend', 'education: partial adjustment');
+  d.flow('programmeSpend', 'Education programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.lever('budget', 'Education budget', 'INR/day', 3500, 0, 400000, 'Materials, teacher development and childcare.', '', 'action set_budget');
+  d.lever('tuitionSupport', 'Tuition support', '%', 40, 0, 100, 'Share of family schooling costs paid by the treasury.', '', 'action set_policy');
+  d.coef('targetPupilRatio', 'Target pupils per teacher', 'pupils', 25, 5, 80, 'Class load at which quality is neutral.');
+  d.coef('degreeDays', 'Degree length', 'days', 420, 30, 2000, 'Average days for a student to qualify (condensed vocational degree).');
+  d.coef('trainingDays', 'Training length', 'days', 120, 10, 1000, 'Days for a trainee to qualify.');
+  d.coef('tuitionCost', 'Schooling cost', 'INR/pupil/day', 14, 0, null, 'Family cost per pupil that support offsets.');
+});

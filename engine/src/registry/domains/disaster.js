@@ -1,0 +1,25 @@
+import { domain } from '../define.js';
+export default domain('disaster', 'Disaster Management', (d) => {
+  d.index('preparedness', 'Disaster preparedness', 'index', 30, 0, 100, 'Plans, stores, drills and warning.', 'programmeSpend labour.emergency earlyWarning', 'disaster: partial adjustment');
+  d.index('earlyWarning', 'Early warning', 'index', 25, 0, 100, 'Forecasting and alerts.', 'programmeSpend tech.digitalisation', 'disaster: partial adjustment');
+  d.index('floodDefence', 'Flood defence', 'index', 25, 0, 100, 'Drainage and embankments.', 'programmeSpend water.sewageCapacity env.forestCover', 'disaster: partial adjustment');
+  d.index('buildingResilience', 'Building resilience', 'index', 40, 0, 100, 'Ability of buildings to withstand hazards.', 'infra.condition gov.activeLaws', 'disaster');
+  d.count('activeEvents', 'Active events', 'events', 0, 0, null, 'Shared and local events in progress.', '', 'events');
+  d.index('threat', 'Current threat', 'index', 0, 0, 100, 'Combined severity of active harmful events.', 'activeEvents', 'events');
+  d.flow('damageToday', 'Damage today', 'INR/day', 0, 0, null, 'Value of assets damaged.', 'threat preparedness buildingResilience', 'events: hazard x exposure x vulnerability');
+  d.stock('cumDamage', 'Damage to date', 'INR', 0, 0, null, 'Damage since founding.', 'damageToday', 'events: running total');
+  d.stock('unrepaired', 'Unrepaired damage', 'INR', 0, 0, null, 'Repair cost outstanding.', 'damageToday', 'events: +damage -repairs');
+  d.rate('recovery', 'Recovery progress', '%', 100, 0, 100, 'Share of damage repaired.', 'cumDamage unrepaired', 'events');
+  d.flow('responseCapacity', 'Response capacity', 'index', 20, 0, 100, 'Ability to limit harm during a crisis.', 'labour.emergency preparedness transport.roadIndex', 'disaster');
+  d.stock('reliefFund', 'Relief spending to date', 'INR', 0, 0, null, 'Emergency relief paid since founding.', 'fin.expRelief', 'events: running total');
+  d.count('crises', 'Crises to date', 'events', 0, 0, null, 'Harmful events experienced since founding.', 'activeEvents', 'events: running total');
+  d.count('crisisDays', 'Days in crisis', 'days', 0, 0, null, 'Days with threat above 40.', 'threat', 'events: running total');
+  d.index('stockpile', 'Emergency stockpile', 'index', 25, 0, 100, 'Food, medicine, fuel and shelter reserves.', 'agri.foodCover health.medicineStock energy.fuelStock', 'disaster');
+  d.index('communityReadiness', 'Community readiness', 'index', 35, 0, 100, 'Volunteers and drills.', 'social.cohesion programmeSpend', 'disaster: partial adjustment');
+  d.index('exposure', 'Hazard exposure', 'index', 45, 0, 100, 'Assets and people in harm\'s way.', 'floodDefence env.forestCover pop.density', 'disaster');
+  d.flow('mitigated', 'Damage avoided', 'INR', 0, 0, null, 'Damage prevented by preparedness since founding.', 'preparedness damageToday', 'events: running total');
+  d.flow('programmeSpend', 'Preparedness spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.lever('budget', 'Preparedness budget', 'INR/day', 1000, 0, 400000, 'Drainage, drills, warning and stores.', '', 'action set_budget');
+  d.coef('damageScale', 'Damage scale', 'ratio', 0.05, 0, 1, 'Share of exposed asset value lost per day at full severity with no protection.');
+  d.coef('repairPremium', 'Repair premium', 'ratio', 1.1, 0, 3, 'Repair cost relative to value lost.');
+});

@@ -1,0 +1,25 @@
+import { domain } from '../define.js';
+export default domain('housing', 'Housing and Real Estate', (d) => {
+  d.count('units', 'Homes', 'units', 0, 0, null, 'Usable homes.', '', 'buildings: sum of residential units');
+  d.count('occupied', 'Occupied homes', 'units', 0, 0, null, 'Homes in use.', 'units pop.households', 'housing');
+  d.count('vacant', 'Vacant homes', 'units', 0, 0, null, 'Homes available.', 'units occupied', 'housing');
+  d.rate('vacancyRate', 'Vacancy rate', '%', 5, 0, 100, 'Vacant share of homes.', 'vacant units', 'housing');
+  d.count('homeless', 'Households without a home', 'households', 0, 0, null, 'Households exceeding available homes; they double up or go without.', 'pop.households units', 'housing');
+  d.rate('crowding', 'Overcrowding', '%', 5, 0, 100, 'Share of residents in overcrowded homes.', 'homeless vacancyRate', 'housing');
+  d.price('rent', 'Average rent', 'INR/unit/day', 165, 1, null, 'Rent of a standard home.', 'vacancyRate econ.householdIncome', 'prices: vacancy driven');
+  d.price('priceIndex', 'House price index', 'index', 100, 1, null, 'Value of a standard home.', 'rent fin.creditRate', 'housing: capitalised rent');
+  d.stock('propertyValue', 'Private property value', 'INR', 0, 0, null, 'Taxable value of private buildings.', 'priceIndex', 'buildings');
+  d.index('quality', 'Housing quality', 'index', 60, 0, 100, 'Condition and services of homes.', 'infra.condition water.coverage energy.coverage', 'housing');
+  d.rate('affordability', 'Rent burden', '%', 20, 0, null, 'Rent as a share of household income.', 'rent econ.householdIncome rentSupport', 'housing');
+  d.count('publicUnits', 'Public homes', 'units', 0, 0, null, 'Homes owned by the government.', '', 'buildings');
+  d.count('unitsBuilding', 'Homes under construction', 'units', 0, 0, null, 'Homes in active projects.', 'infra.activeProjects', 'construction');
+  d.count('unitsCompleted', 'Homes completed', 'units', 0, 0, null, 'Homes finished since founding.', 'unitsBuilding', 'construction');
+  d.flow('demandPressure', 'Housing demand pressure', 'ratio', 1, 0, null, 'Households per home.', 'pop.households units', 'housing');
+  d.lever('permitOpenness', 'Private building permits', '0-100', 50, 0, 100, 'How readily private construction is approved.', '', 'action set_policy');
+  d.lever('rentSupport', 'Rent support', '%', 0, 0, 50, 'Share of low-income rent paid by the treasury.', '', 'action set_policy');
+  d.lever('budget', 'Housing budget', 'INR/day', 1000, 0, 400000, 'Home improvement and shelter.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Housing programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('targetVacancy', 'Neutral vacancy', '%', 6, 0, 50, 'Vacancy at which rents are stable.');
+  d.coef('rentSpeed', 'Rent adjustment', '1/day', 0.004, 0, 1, 'Daily rent response to vacancy.');
+  d.coef('standardValue', 'Standard home value', 'INR', 420000, 0, null, 'Reference value of one home.');
+});

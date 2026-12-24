@@ -1,0 +1,25 @@
+import { domain } from '../define.js';
+export default domain('transport', 'Transportation and Logistics', (d) => {
+  d.stock('roadLength', 'Road network', 'km', 0, 0, null, 'Length of finished roads.', '', 'world map: road tiles x 20 m');
+  d.index('roadCondition', 'Road condition', 'index', 70, 0, 100, 'Surface quality.', 'programmeSpend trips env.rainfall', 'transport: wear offset by spending');
+  d.index('roadIndex', 'Road service', 'index', 55, 0, 100, 'Length and condition against need.', 'roadLength roadCondition pop.total', 'transport');
+  d.flow('trips', 'Vehicle trips', 'trips/day', 0, 0, null, 'All vehicle movements.', 'pop.total labour.employed freightMoved', 'transport');
+  d.index('congestion', 'Congestion', 'index', 25, 0, 100, 'Trips against road capacity.', 'trips roadLength roadCondition', 'transport');
+  d.rate('commute', 'Average commute', 'minutes', 18, 1, 240, 'Travel time to work.', 'congestion', 'transport');
+  d.flow('freightCapacity', 'Freight capacity', 't/day', 0, 0, null, 'Goods that can be moved per day.', 'labour.transport roadCondition', 'transport: depots, warehouses, rail x staffing');
+  d.flow('freightDemand', 'Freight demand', 't/day', 0, 0, null, 'Goods that need moving.', 'ind.output agri.foodConsumed infra.workDone', 'transport');
+  d.flow('freightMoved', 'Freight moved', 't/day', 0, 0, null, 'Goods moved.', 'freightCapacity freightDemand', 'transport');
+  d.count('jobs', 'Transport jobs', 'jobs', 0, 0, null, 'Positions in logistics and transit.', '', 'buildings');
+  d.rate('transitCoverage', 'Public transport coverage', '%', 20, 0, 100, 'Residents served by buses or rail.', 'programmeSpend fareSupport', 'transport');
+  d.flow('accidents', 'Road accidents', 'per day', 0, 0, null, 'Expected road accidents.', 'trips roadCondition congestion', 'transport');
+  d.flow('fuelUse', 'Transport fuel cost', 'INR/day', 0, 0, null, 'Fuel burned by vehicles.', 'trips intl.worldFuel', 'transport');
+  d.index('railAccess', 'Rail access', 'index', 0, 0, 100, 'Rail connection to outside markets.', '', 'buildings: railway');
+  d.count('bridges', 'Bridges', 'count', 0, 0, null, 'Bridges in service.', '', 'buildings');
+  d.rate('connectivity', 'Connected buildings', '%', 100, 0, 100, 'Buildings with road access.', 'roadLength', 'world map');
+  d.lever('fareSupport', 'Fare support', '%', 0, 0, 100, 'Share of transit fares paid by the treasury.', '', 'action set_policy');
+  d.lever('budget', 'Transport budget', 'INR/day', 2000, 0, 400000, 'Road upkeep and buses.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Transport programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('tripsPerPerson', 'Trips per person', 'trips/day', 0.55, 0, 10, 'Reference vehicle trips per resident.');
+  d.coef('capacityPerKm', 'Road capacity', 'trips/km/day', 620, 0, null, 'Trips one kilometre carries at reference condition.');
+  d.coef('roadWear', 'Road wear', 'points/day', 0.045, 0, 5, 'Condition lost per day at reference traffic.');
+});

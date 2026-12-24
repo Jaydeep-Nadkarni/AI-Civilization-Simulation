@@ -1,0 +1,27 @@
+import { domain } from '../define.js';
+export default domain('trade', 'Trade and Commerce', (d) => {
+  d.flow('exports', 'Exports', 'INR/day', 0, 0, null, 'Goods and food sold outside.', 'ind.exportRevenue agri.foodExports', 'trade');
+  d.flow('imports', 'Imports', 'INR/day', 0, 0, null, 'Goods, food, fuel and materials bought outside.', 'agri.foodImports ind.materialCost goodsImports energy.fuelCost', 'trade');
+  d.flow('balance', 'Trade balance', 'INR/day', 0, null, null, 'Exports minus imports.', 'exports imports', 'trade');
+  d.flow('goodsImports', 'Goods imports', 'INR/day', 0, 0, null, 'Consumer goods bought outside.', 'ind.goodsDemand ind.goodsStock openness', 'households: demand not met locally');
+  d.flow('exportDemand', 'Export demand', 'units/day', 0, 0, null, 'Goods outside buyers want at the current price.', 'intl.worldDemand ind.goodsPrice openness intl.tradeAccess', 'trade: constant elasticity demand');
+  d.index('logisticsIndex', 'Logistics performance', 'index', 60, 0, 100, 'How freely goods move.', 'transport.freightCapacity transport.roadIndex intl.supplyDisruption', 'transport');
+  d.flow('servicesSales', 'Services sold', 'INR/day', 0, 0, null, 'Services bought by residents.', 'servicesDemand servicesCapacity', 'households: min of demand and capacity');
+  d.flow('servicesDemand', 'Services demand', 'INR/day', 0, 0, null, 'What residents want to spend on services.', 'econ.consumption servicePrice', 'households');
+  d.flow('servicesCapacity', 'Services capacity', 'INR/day', 0, 0, null, 'What shops, markets and offices can serve.', 'labour.commercial jobs', 'commerce: capacity x staffing^a');
+  d.flow('businessServices', 'Business services', 'INR/day', 0, 0, null, 'Office services sold to firms and outside clients.', 'econ.businessConfidence tech.digitalisation', 'commerce');
+  d.flow('retailMargin', 'Retail margin', 'INR/day', 0, 0, null, 'Margin on food and goods sold.', 'agri.foodConsumed ind.goodsSold', 'commerce');
+  d.price('servicePrice', 'Service price', 'index', 100, 10, null, 'Price of local services.', 'labour.wageIndex econ.outputGap', 'prices: wages + demand pressure');
+  d.count('jobs', 'Commercial jobs', 'jobs', 0, 0, null, 'Positions in commerce.', '', 'buildings: sum');
+  d.rate('capacityUse', 'Commercial capacity use', '%', 80, 0, null, 'Demand over capacity.', 'servicesDemand servicesCapacity', 'commerce');
+  d.count('firms', 'Active businesses', 'firms', 0, 0, null, 'Operating private establishments.', '', 'buildings: private commercial and industrial');
+  d.index('marketAccess', 'Market access', 'index', 50, 0, 100, 'Reach of local sellers to outside markets.', 'openness logisticsIndex intl.tradeAccess', 'trade');
+  d.flow('smuggling', 'Informal trade', 'INR/day', 0, 0, null, 'Untaxed trade; grows with tariffs and corruption.', 'fin.importTariff gov.corruption', 'trade');
+  d.lever('openness', 'Trade openness', '0-100', 55, 0, 100, 'Freedom for imports and exports.', '', 'action set_policy');
+  d.lever('exportSupport', 'Export support', '%', 0, 0, 20, 'Subsidy on exports.', '', 'action set_policy');
+  d.lever('budget', 'Commerce budget', 'INR/day', 800, 0, 400000, 'Market development and business support.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Commerce programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('exportElasticity', 'Export price elasticity', 'exponent', -1.5, -6, 0, 'Response of export demand to price.');
+  d.coef('exportBase', 'Reference export demand', 'units/day', 132, 0, null, 'Export demand at reference price, demand and access.');
+  d.coef('retailMarkup', 'Retail margin rate', 'ratio', 0.24, 0, 1, 'Margin over farm-gate and factory price.');
+});

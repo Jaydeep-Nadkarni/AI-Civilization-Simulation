@@ -1,0 +1,23 @@
+import { domain } from '../define.js';
+export default domain('tech', 'Technology and Innovation', (d) => {
+  d.index('level', 'Technology level', 'index', 40, 0, 100, 'Adopted technology across the economy.', 'knowledge adoption', 'technology: adoption of available knowledge');
+  d.stock('knowledge', 'Knowledge stock', 'index', 42, 0, 100, 'Ideas available for adoption.', 'researchPipeline', 'technology: matured research, with diminishing returns');
+  d.stock('researchPipeline', 'Research pipeline', 'INR', 0, 0, null, 'Effective research spending not yet matured.', 'programmeSpend edu.researchCapacity', 'technology: 60-day exponential lag');
+  d.flow('researchOutput', 'Research output', 'points/day', 0, 0, null, 'Knowledge added today.', 'researchPipeline', 'technology');
+  d.rate('adoption', 'Adoption speed', '%/day', 0.6, 0, 20, 'How fast firms and offices take up knowledge.', 'edu.index econ.businessConfidence digitalisation', 'technology');
+  d.index('digitalisation', 'Digitalisation', 'index', 25, 0, 100, 'Digital services and payments.', 'programmeSpend energy.reliability', 'technology: partial adjustment');
+  d.index('cyberSecurity', 'Cyber security', 'index', 35, 0, 100, 'Protection of digital systems.', 'programmeSpend gov.adminEfficiency', 'technology: partial adjustment');
+  d.count('patents', 'Innovations', 'count', 0, 0, null, 'Innovations recorded since founding.', 'researchOutput', 'technology: Poisson draw');
+  d.index('innovation', 'Innovation climate', 'index', 35, 0, 100, 'Conditions for new ideas.', 'edu.researchCapacity econ.businessConfidence budget', 'technology');
+  d.rate('intensity', 'Research intensity', '% of GDP', 0, 0, 100, 'Research spending over GDP.', 'programmeSpend econ.gdpDaily', 'technology');
+  d.index('broadband', 'Connectivity', 'index', 35, 0, 100, 'Internet access.', 'digitalisation infra.index', 'technology');
+  d.index('frontier', 'Technology frontier', 'index', 70, 0, 100, 'Best technology available in the outside world.', 'intl.techOpportunity', 'world: rises slowly and with breakthroughs');
+  d.rate('gap', 'Frontier gap', 'points', 30, 0, 100, 'Distance to the frontier; a larger gap makes catch-up easier.', 'frontier level', 'technology');
+  d.flow('spillover', 'Knowledge spillover', 'points/day', 0, 0, null, 'Knowledge gained from trade and partnerships.', 'trade.openness intl.treaties gap', 'technology');
+  d.index('talent', 'Talent pool', 'index', 30, 0, 100, 'Scientists and graduates available to innovate.', 'labour.scientists labour.skilledShare', 'technology');
+  d.lever('budget', 'Research budget', 'INR/day', 1000, 0, 400000, 'Grants, laboratories and digital systems.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Research programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('researchLag', 'Research lag', 'days', 60, 1, 1000, 'Average delay from spending to usable knowledge.');
+  d.coef('researchYield', 'Research yield', 'points per lakh', 0.42, 0, 10, 'Knowledge from one lakh rupees of effective research before diminishing returns.');
+  d.coef('obsolescence', 'Obsolescence', '1/day', 0.00012, 0, 0.1, 'Daily loss of technology without renewal.');
+});

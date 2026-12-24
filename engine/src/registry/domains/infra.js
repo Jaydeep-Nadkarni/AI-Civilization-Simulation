@@ -1,0 +1,28 @@
+import { domain } from '../define.js';
+export default domain('infra', 'Infrastructure and Construction', (d) => {
+  d.index('index', 'Infrastructure index', 'index', 50, 0, 100, 'Coverage and condition of roads, power, water, transport and public buildings.', 'condition transport.roadIndex energy.reliability water.coverage serviceCoverage', 'infrastructure: weighted mean');
+  d.index('condition', 'Average asset condition', 'index', 80, 0, 100, 'Cost-weighted condition of public buildings.', 'maintenanceSpend decayRate', 'infrastructure: wear offset by maintenance');
+  d.index('serviceCoverage', 'Public service coverage', 'index', 50, 0, 100, 'Health, school, safety and utility capacity against need.', 'health.beds edu.capacity gov.policeCoverage', 'infrastructure');
+  d.flow('maintenanceNeed', 'Maintenance need', 'INR/day', 0, 0, null, 'Upkeep that holds condition steady.', '', 'buildings: sum of daily maintenance');
+  d.flow('maintenanceSpend', 'Maintenance spend', 'INR/day', 0, 0, null, 'Upkeep actually paid, plus infrastructure programme.', 'maintenanceNeed budget fin.treasury', 'fiscal');
+  d.stock('backlog', 'Maintenance backlog', 'INR', 0, 0, null, 'Accumulated unpaid upkeep.', 'maintenanceNeed maintenanceSpend', 'infrastructure: +need -spend');
+  d.count('buildings', 'Operational buildings', 'buildings', 0, 0, null, 'Buildings in service.', '', 'buildings: count');
+  d.count('activeProjects', 'Projects under way', 'projects', 0, 0, null, 'Approved or under-construction projects.', 'fin.treasury crew', 'construction: count');
+  d.count('completed', 'Projects completed', 'projects', 0, 0, null, 'Projects finished since founding.', 'workDone', 'construction: running total');
+  d.count('damaged', 'Damaged buildings', 'buildings', 0, 0, null, 'Buildings out of service from damage.', 'disaster.damageToday', 'events: count');
+  d.flow('workDone', 'Construction output', 'INR/day', 0, 0, null, 'Value of work put in place today.', 'crew materialsIndex', 'construction');
+  d.count('crew', 'Crews deployed', 'workers', 0, 0, null, 'Construction workers on site today.', 'labour.construction activeProjects', 'construction');
+  d.count('crewDemand', 'Crew demand', 'workers', 0, 0, null, 'Workers that current projects could absorb.', 'activeProjects', 'construction');
+  d.rate('projectDelay', 'Average project delay', '%', 0, 0, null, 'Extra time over plan on active projects.', 'crew crewDemand gov.adminEfficiency', 'construction');
+  d.price('materialsIndex', 'Building materials price', 'index', 100, 20, 400, 'Price of cement, steel and timber.', 'intl.worldMaterials trade.logisticsIndex', 'prices');
+  d.rate('costOverrun', 'Cost overrun', '%', 0, 0, null, 'Paid cost above budgeted cost on public projects.', 'materialsIndex gov.corruption', 'construction');
+  d.count('landTotal', 'Buildable land', 'tiles', 0, 0, null, 'Tiles that may be built on.', '', 'world generation: identical in every town');
+  d.count('landDeveloped', 'Developed land', 'tiles', 0, 0, null, 'Tiles occupied by buildings and roads.', 'buildings', 'buildings: sum of footprints');
+  d.count('landAvailable', 'Undeveloped land', 'tiles', 0, 0, null, 'Tiles still free.', 'landTotal landDeveloped', 'buildings');
+  d.lever('budget', 'Infrastructure budget', 'INR/day', 5000, 0, 400000, 'Extra maintenance and works supervision.', '', 'action set_budget');
+  d.flow('programmeSpend', 'Infrastructure programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
+  d.coef('decayRate', 'Asset wear', 'points/day', 0.055, 0, 5, 'Condition lost per day without maintenance.');
+  d.coef('materialShare', 'Materials share of cost', 'ratio', 0.42, 0, 1, 'Part of construction cost that is materials.');
+  d.coef('importedMaterialShare', 'Imported materials share', 'ratio', 0.55, 0, 1, 'Part of materials bought outside.');
+  d.coef('maxProjects', 'Concurrent project limit', 'projects', 24, 1, 200, 'Permitting and supervision capacity.');
+});
