@@ -84,6 +84,7 @@ function civilisation(town) {
  * input: { run, config, schedule, diplomacy, counterfactual, towns: [{ id, name, controller, base, state, series, decisions,
  *          foundingCalls, timeline, byFunction }] }. series[0] is day 0.
  */
+// Every opening value must match across towns except the borrowing limit, which each constitution sets.
 export function buildReport(input) {
   const towns = input.towns.map((t) => { const s = t.series; const closing = s[s.length - 1]; return { ...t, finalPenalties: closing.penalties ?? {}, final: finalScore(s.slice(1).map((d) => d.score)), closing: closing.score }; });
   const F = Object.fromEntries(towns.map((t) => [t.id, decisionFacts(t)])); const C = Object.fromEntries(towns.map((t) => [t.id, crisisFacts(t)]));
@@ -104,7 +105,7 @@ export function buildReport(input) {
   return {
     version: 1, run: input.run, seed: input.config.seed, days: towns[0].series.length - 1, eventRate: input.config.eventRate, weights: input.config.weights,
     towns: towns.map((t) => ({ id: t.id, name: t.name, controller: t.controller, start: t.series[0].score, final: t.final })), ranking, winners, kpis: kpiTable,
-    starting: Object.fromEntries(KPIS.map((k) => [k.id, first(towns[0].series, k.param)])), startsIdentical: towns.every((t) => t.series[0].params.every((x, i) => x === towns[0].series[0].params[i])),
+    starting: Object.fromEntries(KPIS.map((k) => [k.id, first(towns[0].series, k.param)])), startsIdentical: towns.every((t) => t.series[0].params.every((x, i) => PARAMS[i].id === 'fin.debtCeiling' || x === towns[0].series[0].params[i])),
     population: Object.fromEntries(towns.map((t) => [t.id, { start: first(t.series, 'pop.total'), end: last(t.series, 'pop.total'), births: last(t.series, 'pop.cumBirths'), deaths: last(t.series, 'pop.cumDeaths'), arrivals: last(t.series, 'pop.cumImmigrants'), departures: last(t.series, 'pop.cumEmigrants') }])),
     welfare: Object.fromEntries(towns.map((t) => [t.id, { happiness: last(t.series, 'social.happiness'), poverty: last(t.series, 'social.povertyRate'), gini: last(t.series, 'social.gini'), health: last(t.series, 'health.index'), education: last(t.series, 'edu.index'), foodSecurity: last(t.series, 'agri.foodSecurity'), homeless: last(t.series, 'housing.homeless'), qualityChange: life(t) }])),
     infrastructure: Object.fromEntries(towns.map((t) => { const done = t.state.buildings.filter((b) => b.origin !== 'initial' && b.completedDay); const cats = {}; for (const b of done) { const c = CATALOGUE[b.type].category; cats[c] = (cats[c] ?? 0) + 1; } return [t.id, { index: last(t.series, 'infra.index'), publicBuilt: done.filter((b) => b.origin === 'public').length, privateBuilt: done.filter((b) => b.origin === 'private').length, byCategory: cats, roadKm: last(t.series, 'transport.roadLength'), roadAddedKm: last(t.series, 'transport.roadLength') - first(t.series, 'transport.roadLength'), homes: last(t.series, 'housing.units'), beds: last(t.series, 'health.beds'), schoolPlaces: last(t.series, 'edu.capacity'), renewableShare: last(t.series, 'energy.renewableShare') }]; })),

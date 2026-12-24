@@ -8,7 +8,8 @@ const missing = () => Object.assign(new Error('No such run'), { status: 404 }); 
 
 export function runRoutes({ store, manager }) {
   const r = Router();
-  r.param('id', async (req, res, next, id) => { if (!/^[0-9a-f-]{36}$/.test(id)) return next(missing()); next(); });
+  // A read waits for days already handed over for saving, so it never sees less than the stream did.
+  r.param('id', async (req, res, next, id) => { if (!/^[0-9a-f-]{36}$/.test(id)) return next(missing()); if (req.method === 'GET') await manager.live.get(id)?.saving; next(); });
   const get = async (id) => { const run = await store.getRun(id); if (!run) throw missing(); return run; };
 
   r.get('/', async (req, res) => { const rows = await store.listRuns(); res.json(rows.map((x) => { const L = manager.live.get(x.id); return L ? { ...x, status: L.status, day: L.day } : x; })); });
