@@ -41,7 +41,7 @@ or written to a log.
 | Groq | `GROQ_API_KEY` | GPT-OSS 120B, GPT-OSS 20B, Qwen 3.8 27B |
 | Anthropic | `ANTHROPIC_API_KEY` | Claude Opus 5.6 |
 | OpenRouter, Gemini, OpenAI, Mistral, Together | see `.env.example` | Type a model name in the New run form |
-| Ollama on this computer | none | Qwen3 4B, or another model you have pulled |
+| Ollama on this computer | none | Qwen3 4B, or another model you have pulled. Slow without a graphics card: allow minutes per decision |
 
 **Groq's free tier** allows about 100 requests a day per model, 8,000 tokens a minute and 200,000
 tokens a day. A town makes about 69 decisions a year at roughly 6,000 tokens each, so a full year
