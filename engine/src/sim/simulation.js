@@ -15,7 +15,7 @@ import { stepLabour } from '../systems/labour.js';
 import { stepEnergy, stepWater } from '../systems/utilities.js';
 import { stepAgriculture } from '../systems/agriculture.js';
 import { stepProductivity, stepIndustry } from '../systems/industry.js';
-import { stepDebt, stepSpending, stepFees, closeBooks } from '../systems/fiscal.js';
+import { stepDebt, stepSpending, stepFees, closeBooks, setDebtCeiling } from '../systems/fiscal.js';
 import { stepMarkets, stepPrices } from '../systems/households.js';
 import { stepConstruction, stepPrivateInvestment } from '../systems/construction.js';
 import { stepHealth, stepEducation, stepEnvironment, stepHousing, stepTransport, stepTechnology, stepInfrastructure, stepDisaster } from '../systems/services.js';
@@ -125,7 +125,7 @@ export class Simulation {
     const t = this.towns[townId]; const r = sanitiseFounding(document, t.name);
     if (!r.ok) return r;
     const c = context(this, t, 0); establish(c, r.doc); t.name = r.doc.name || t.name;
-    t.queue = []; c.log('constitution', `${r.doc.name} founded: ${r.doc.government_type}`, {}, 1);
+    setDebtCeiling(t); t.queue = []; c.log('constitution', `${r.doc.name} founded: ${r.doc.government_type}`, {}, 1);
     return r;
   }
 

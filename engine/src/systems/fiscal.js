@@ -163,7 +163,12 @@ export function closeBooks(c) {
   const rating = 82 - 0.75 * f.debtToGdp - Math.max(0, 60 - f.runwayDays) * 0.55 + clamp(f.structuralBalance / 8000, -14, 10) + 0.18 * (v.gov.stability - 55) - f.debtService * 0.25;
   f.creditRating = toward(f.creditRating, clamp(rating, 0, 100), 0.03);
   f.interestRate = clamp(v.intl.worldInterest + (100 - f.creditRating) * 0.075 + Math.max(0, f.debtToGdp - 25) * 0.11, 1, 60);
-  const limitPct = Math.min(f.maxDebtToGdp, t.gov?.constitution?.fiscal.debtCeilingPct ?? f.maxDebtToGdp);
-  f.debtCeiling = Math.max(0, (limitPct / 100) * v.econ.gdpNominal - f.debt) * clamp(f.creditRating / 45, 0, 1);
+  setDebtCeiling(t);
   return c;
+}
+
+/** What may still be borrowed: the tighter of the lenders' limit and the constitution's. */
+export function setDebtCeiling(t) {
+  const f = t.v.fin; const limitPct = Math.min(f.maxDebtToGdp, t.gov?.constitution?.fiscal.debtCeilingPct ?? f.maxDebtToGdp);
+  f.debtCeiling = Math.max(0, (limitPct / 100) * t.v.econ.gdpNominal - f.debt) * clamp(f.creditRating / 45, 0, 1);
 }

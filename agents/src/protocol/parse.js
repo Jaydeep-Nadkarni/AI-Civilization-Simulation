@@ -33,7 +33,7 @@ export function parseDecision(raw) {
   const actions = list.slice(0, 40).map((a) => { if (a && typeof a === 'object' && !a.type && typeof a.action === 'string' && ACTIONS[a.action]) { const { action, ...rest } = a; return { type: action, ...rest }; } return a; });
   const f = cleanForecasts(o.forecast); notes.push(...f.notes);
   const requests = [];
-  for (const r of (Array.isArray(o.observation_requests) ? o.observation_requests : []).slice(0, 6)) { const key = String(r).toLowerCase().trim(); const id = DOMAIN_KEYS.includes(key) ? key : ALIAS[key]; if (id) { if (!requests.includes(id) && requests.length < 3) requests.push(id); } else notes.push(`unknown domain requested: ${key.slice(0, 30)}`); }
+  for (const r of (Array.isArray(o.observation_requests) ? o.observation_requests : []).slice(0, 6)) { const key = String(r).toLowerCase().trim(); const id = DOMAIN_KEYS.includes(key) ? key : Object.hasOwn(ALIAS, key) ? ALIAS[key] : null; if (id) { if (!requests.includes(id) && requests.length < 3) requests.push(id); } else notes.push(`unknown domain requested: ${key.slice(0, 30)}`); }
   const risk = o.risk ?? o.risk_assessment;
   return { ok: true, decision: { analysis: text(o.analysis, 900), goals: (Array.isArray(o.goals) ? o.goals : []).slice(0, 4).map((g) => text(g, 140)).filter(Boolean), actions, risk: risk && typeof risk === 'object' ? { level: ['low', 'medium', 'high'].includes(risk.level) ? risk.level : 'medium', primary: text(risk.primary ?? risk.primary_risk, 120) } : null, forecast: f.forecasts, requests, memory: text(o.memory, 700), notes } };
 }

@@ -101,7 +101,7 @@ function checkField(name, spec, x) {
 /** Shape check only. State-dependent checks happen when the action is executed. */
 export function parseAction(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return bad('malformed', 'Action is not an object');
-  const def = ACTIONS[raw.type];
+  const def = typeof raw.type === 'string' && Object.hasOwn(ACTIONS, raw.type) ? ACTIONS[raw.type] : null;
   if (!def) return bad('unknown_action', `Unknown action type "${String(raw.type).slice(0, 40)}"`);
   const out = { type: raw.type };
   for (const name in def.fields) {
@@ -109,6 +109,6 @@ export function parseAction(raw) {
     if (r.error) return bad('invalid_field', r.error, name);
     if (r.value !== undefined) out[name] = r.value;
   }
-  if (typeof raw.reason === 'string') out.reason = raw.reason.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 280);
+  out.reason = typeof raw.reason === 'string' ? raw.reason.replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 280) : '';
   return { ok: true, action: out };
 }
