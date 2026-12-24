@@ -23,7 +23,7 @@ export default domain('fin', 'Finance and Treasury', (d) => {
   d.flow('leakage', 'Funds lost to corruption', 'INR/day', 0, 0, null, 'Programme and capital money paid out without delivering service.', 'gov.corruption expProgrammes expCapital', 'institutions: spending x leakage rate');
   d.flow('borrowedToday', 'Borrowed today', 'INR/day', 0, 0, null, 'New loan principal received.', 'debtCeiling', 'debt: executed borrow actions');
   d.flow('repaidToday', 'Principal repaid today', 'INR/day', 0, 0, null, 'Loan principal repaid.', 'debt treasury', 'debt: maturities and early repayment');
-  d.lever('incomeTaxRate', 'Income tax rate', '%', 9, 0, 45, 'Flat rate on wages and distributed profit.', '', 'action adjust_tax, after legal procedure');
+  d.lever('incomeTaxRate', 'Income tax rate', '%', 10, 0, 45, 'Flat rate on wages and distributed profit.', '', 'action adjust_tax, after legal procedure');
   d.lever('businessTaxRate', 'Business tax rate', '%', 18, 0, 50, 'Rate on business profit.', '', 'action adjust_tax, after legal procedure');
   d.lever('consumptionTaxRate', 'Consumption tax rate', '%', 9, 0, 30, 'Rate on goods and services.', '', 'action adjust_tax, after legal procedure');
   d.lever('propertyTaxRate', 'Property tax rate', '%/yr', 0.8, 0, 5, 'Annual rate on private property value.', '', 'action adjust_tax, after legal procedure');

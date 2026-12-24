@@ -23,7 +23,7 @@ export function stepHealth(c) {
   h.untreated = Math.round(h.patients * (1 - h.access / 100));
   const deliveries = (clinical / Math.max(6, h.patients)) / 62 * (1 - 0.7 * (v.intl.supplyDisruption / 100));
   h.medicineStock = clamp(h.medicineStock + deliveries - 1, 0, 120);
-  h.quality = toward(h.quality, clamp(24 + 30 * saturate(clinical, 6500) + 12 * clamp(h.medicineStock / 20, 0, 1) + 0.24 * v.tech.level + 0.08 * v.infra.condition + t.mod['health.quality'], 0, 100), 0.03);
+  h.quality = toward(h.quality, clamp(16 + 30 * saturate(clinical, 6500) + 12 * clamp(h.medicineStock / 20, 0, 1) + 0.24 * v.tech.level + 0.08 * v.infra.condition + t.mod['health.quality'], 0, 100), 0.03);
 
   // Compartment model. Outside pressure seeds cases; sanitation, prevention and crowding shape spread.
   const pressure = v.intl.diseasePressure;
@@ -41,9 +41,9 @@ export function stepHealth(c) {
   h.susceptible = Math.max(0, N - h.infected - h.immune);
   if (h.infected + h.immune > N) h.immune = Math.max(0, N - h.infected);
 
-  h.wellness = toward(h.wellness, clamp(18 + 0.2 * v.agri.foodSecurity + 0.12 * v.water.quality + 0.12 * v.env.airQuality + 0.16 * h.access + 0.08 * h.prevention + 0.08 * h.mentalHealth - 160 * (h.infected / N), 0, 100), 0.05);
+  h.wellness = toward(h.wellness, clamp(9 + 0.2 * v.agri.foodSecurity + 0.12 * v.water.quality + 0.12 * v.env.airQuality + 0.16 * h.access + 0.08 * h.prevention + 0.08 * h.mentalHealth - 160 * (h.infected / N), 0, 100), 0.05);
   h.mentalHealth = toward(h.mentalHealth, clamp(76 - 0.8 * v.labour.unemploymentRate - 0.2 * v.housing.crowding - 0.1 * v.gov.crimeRate - 0.12 * v.disaster.threat + 0.06 * v.env.greenSpace, 0, 100), 0.03);
-  const goal = 0.3 * h.access + 0.14 * Math.min(100, h.staffing) + 0.26 * h.quality + 0.22 * h.wellness + 0.08 * h.prevention;
+  const goal = 0.32 * h.access + 0.1 * Math.min(100, h.staffing) + 0.27 * h.quality + 0.21 * h.wellness + 0.1 * h.prevention;
   h.index = toward(h.index, clamp(goal, 0, 100), 0.05);
   v.labour.sickLeave = clamp(1.4 + (60 - h.wellness) * 0.035 + (h.infected / N) * 78 * (0.6 + 0.4 * (1 - h.access / 100)) + (60 - v.labour.safety) * 0.01, 0.4, 80);
   void world;
@@ -157,7 +157,7 @@ export function stepTransport(c) {
   r.congestion = toward(r.congestion, clamp(100 * Math.pow(r.trips / capacity, 1.6) * 0.62, 0, 100), 0.15);
   r.commute = 11 + 0.26 * r.congestion;
   r.roadCondition = clamp(r.roadCondition - r.roadWear * (0.6 + 0.4 * (r.trips / 650)) * (1 + Math.max(0, v.env.rainfall - 8) / 30) + 0.1 * saturate(t.eff.transport, 3400) * ((100 - r.roadCondition) / 30), 5, 100);
-  r.roadIndex = clamp(0.5 * r.roadCondition + 0.5 * clamp(135 * safeDiv(r.roadLength, v.pop.total / 1000 * 9.2), 0, 100) - 0.15 * Math.max(0, r.congestion - 40), 0, 100);
+  r.roadIndex = clamp(0.5 * r.roadCondition + 0.5 * clamp(100 * safeDiv(r.roadLength, v.pop.total / 1000 * 9.2), 0, 100) - 0.15 * Math.max(0, r.congestion - 40), 0, 100);
   t.s.freightFull = 4 + (cap.freight ?? 0) * 1.15;
   const staff = clamp(safeDiv(v.labour.transport, Math.max(1, r.jobs), 0), 0, 1);
   r.freightCapacity = t.s.freightFull * Math.pow(staff, 0.7) * (0.6 + 0.0055 * r.roadCondition) * (1 - 0.4 * (r.congestion / 100));
@@ -219,7 +219,7 @@ export function stepInfrastructure(c) {
   n.buildings = cap.operational; n.damaged = cap.damaged;
   n.landTotal = t.landTotal; n.landDeveloped = cap.land; n.landAvailable = Math.max(0, t.landTotal - cap.land);
   n.serviceCoverage = clamp(0.28 * Math.min(100, v.health.access) + 0.24 * clamp(safeDiv(v.edu.capacity, v.pop.age6to17) * 100, 0, 100) + 0.16 * Math.min(100, g.policeCoverage) + 0.16 * v.env.wasteTreated + 0.16 * v.transport.transitCoverage, 0, 100);
-  const goal = 0.2 * n.condition + 0.2 * v.transport.roadIndex + 0.17 * v.energy.reliability * 0.9 + 0.05 * clamp(50 + v.energy.reserveMargin * 1.6, 0, 100) + 0.12 * v.water.coverage + 0.06 * v.tech.broadband + 0.2 * n.serviceCoverage;
+  const goal = 0.2 * clamp((n.condition - 40) * 1.65, 0, 100) + 0.2 * v.transport.roadIndex + 0.17 * v.energy.reliability * 0.65 + 0.05 * clamp(50 + v.energy.reserveMargin * 1.6, 0, 100) + 0.12 * v.water.coverage + 0.06 * v.tech.broadband + 0.2 * n.serviceCoverage;
   n.index = toward(n.index, clamp(goal, 0, 100), 0.06);
   return c;
 }

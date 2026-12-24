@@ -24,7 +24,7 @@ export default domain('social', 'Social Inequality', (d) => {
   d.lever('welfareBenefit', 'Welfare benefit', 'INR/person/day', 60, 0, 400, 'Payment to each unemployed adult and poor senior.', '', 'action set_policy');
   d.lever('budget', 'Social programme budget', 'INR/day', 3000, 0, 400000, 'Community programmes and targeted support.', '', 'action set_budget');
   d.flow('programmeSpend', 'Social programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
-  d.coef('basicNeeds', 'Basic needs cost', 'INR/person/day', 112, 0, null, 'Poverty line at day-0 prices.');
+  d.coef('basicNeeds', 'Basic needs cost', 'INR/person/day', 152, 0, null, 'Poverty line at day-0 prices.');
   d.coef('incomeDispersion', 'Within-group dispersion', 'log sd', 0.38, 0, 2, 'Spread of income within each occupation.');
   d.coef('happinessSpeed', 'Happiness adjustment', '1/day', 0.04, 0, 1, 'Daily partial adjustment of happiness.');
 });

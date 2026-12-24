@@ -46,9 +46,10 @@ export function stepSpending(c) {
   let wages = 0;
   for (const j of PUBLIC_JOBS) wages += pay('households', v.labour[j] * wageFor(v, j), 'public_wages', j, byJob[j]);
   wages += pay('households', officialsBill(t) * (v.labour.wageIndex / 100), 'public_wages', 'officials', 'administration');
-  const support = t.cap.publicJobs * 560 * (v.labour.wageIndex / 100);
-  wages += pay('households', support, 'public_wages', 'facility_support', 'infrastructure');
   s.publicWages = wages;
+
+  // Running public facilities day to day is contracted to local firms, whose staff are already counted.
+  s.firmRevenue += pay('firms', t.cap.publicJobs * 400 * (v.labour.wageIndex / 100), 'facility_upkeep', 'operations', 'infrastructure');
 
   // Upkeep: 60% local contractors, 40% bought-in parts. Shortfalls become backlog.
   const need = t.cap.upkeepPublic * (v.econ.cpi / 100);

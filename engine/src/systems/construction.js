@@ -40,7 +40,7 @@ export function stepConstruction(c) {
 
   // Repairs first, then road works, then buildings in order of priority.
   for (const b of damaged) {
-    const today = Math.min(b.repairDue, Math.max(4000, CATALOGUE[b.type].cost * 0.05) * clamp(crew / 6, 0, 1) * speed);
+    const today = Math.min(b.repairDue, Math.max(4000, CATALOGUE[b.type].cost * 0.025), crew * 2600) * speed;
     if (today <= 0) continue;
     const need = Math.ceil(today / 2600); crew = Math.max(0, crew - need); deployed += need; demand += need;
     const done = settle(b.owner === 'public' || b.repairOrdered === 'public' ? 'treasury' : 'firms', today, CATALOGUE[b.type].fn, `b${b.id}`, 'repair');
@@ -116,7 +116,7 @@ const PRIVATE_RULES = [
   ['market', (v) => (v.trade.capacityUse > 106 ? 0.5 : 0), (v) => `Shops at ${v.trade.capacityUse.toFixed(0)}% of capacity`],
   ['office', (v) => (v.trade.capacityUse > 102 && v.econ.businessConfidence > 62 ? 0.5 : 0), (v) => `Business confidence at ${v.econ.businessConfidence.toFixed(0)}`],
   ['processing_facility', (v, t) => (t.s.plannedOutput > v.ind.capacity * 0.96 && v.econ.businessConfidence > 56 ? 0.6 : 0), () => 'Factory orders exceed capacity'],
-  ['factory', (v, t) => (t.s.plannedOutput > v.ind.capacity * 1.0 && v.econ.businessConfidence > 63 ? 0.35 : 0), () => 'Factory orders exceed capacity'],
+  ['factory', (v, t) => (t.s.plannedOutput > v.ind.capacity * 1.0 && v.econ.businessConfidence > 63 ? 0.25 : 0), () => 'Factory orders exceed capacity'],
   ['crop_field', (v) => (v.agri.foodPrice / (v.econ.cpi / 100) > 49 ? 0.6 : 0), (v) => `Food price at INR ${v.agri.foodPrice.toFixed(0)}/kg`],
   ['warehouse', (v) => (v.transport.freightDemand > v.transport.freightCapacity * 0.97 ? 0.5 : 0), () => 'Freight demand exceeds capacity'],
 ];
@@ -126,7 +126,8 @@ export function stepPrivateInvestment(c) {
   const { t, v, u, day, log } = c;
   const f = v.fin;
   const pipeline = t.buildings.filter((b) => b.owner === 'private' && b.status !== STATUS.OPERATIONAL && b.status !== STATUS.DAMAGED);
-  if (pipeline.length >= 6) return c;
+  if (pipeline.length >= 4) return c;
+  const large = pipeline.some((b) => b.cost > 4500000);
   const climate = v.econ.investmentPropensity * (v.housing.permitOpenness / 50) * Math.pow(v.econ.businessConfidence / 58, 2) * Math.pow(10 / f.creditRate, 0.9) * (1 + v.ind.incentiveRate / 22) * (0.4 + 0.6 * (v.intl.investorAppetite / 100)) * (1 + t.mod['invest.private']);
   for (let i = 0; i < PRIVATE_RULES.length; i++) {
     const [type, wanted, why] = PRIVATE_RULES[i];
@@ -134,6 +135,7 @@ export function stepPrivateInvestment(c) {
     if (w <= 0 || pipeline.some((b) => b.type === type && b.type !== 'small_house')) continue;
     if (u(`private-${type}`) > climate * w) continue;
     const def = CATALOGUE[type];
+    if (large && def.cost > 4500000) continue;
     const cost = quote(v, def.cost, t.mod);
     if (f.firmCash < cost * 0.4 + t.s.wageBill * 14) continue;
     const site = findSite(t.map, type);

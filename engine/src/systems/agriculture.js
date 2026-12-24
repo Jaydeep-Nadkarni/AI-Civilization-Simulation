@@ -57,14 +57,14 @@ export function stepAgriculture(c) {
   a.foodStock -= a.spoilage;
 
   a.foodNeed = v.pop.total * a.needPerPerson;
-  // Traders restock to 12 days of cover; the treasury pays to hold the strategic reserve above that.
+  // Traders restock to 16 days of cover; the treasury pays to hold the strategic reserve above that.
   const cover = safeDiv(a.foodStock, a.foodNeed, 0);
   const move = (v.trade.logisticsIndex / 60) * (1 - 0.75 * (v.intl.supplyDisruption / 100)) * (0.7 + 0.6 * (v.trade.openness / 100));
   const importPrice = 31 * (v.intl.worldFood / 100) * (1 + v.fin.importTariff / 100) * (1 + t.mod['trade.importCost']);
   const limit = Math.max(0, a.foodNeed * 1.25 * move);
-  const traders = clamp((12 - cover) * a.foodNeed * 0.22, 0, limit);
+  const traders = clamp((16 - cover) * a.foodNeed * 0.22, 0, limit);
   const boughtT = transfer(L, 'firms', 'external', traders * importPrice / (1 + v.fin.importTariff / 100), 'food_import') / Math.max(0.01, importPrice / (1 + v.fin.importTariff / 100));
-  const state = clamp((a.reserveTargetDays - Math.max(cover, 12)) * a.foodNeed * 0.12, 0, Math.max(0, limit - boughtT));
+  const state = clamp((a.reserveTargetDays - Math.max(cover, 15)) * a.foodNeed * 0.12, 0, Math.max(0, limit - boughtT));
   const statePrice = importPrice / (1 + v.fin.importTariff / 100);
   const boughtS = transfer(L, 'treasury', 'external', state * statePrice, 'food_reserve', null, 'agriculture') / Math.max(0.01, statePrice);
   a.foodImports = boughtT + boughtS;

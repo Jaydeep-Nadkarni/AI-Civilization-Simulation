@@ -26,7 +26,7 @@ export function stepEnergy(c) {
   e.renewableCapacity = ((cap.solar ?? 0) + (cap.wind ?? 0)) * boost;
   e.thermalCapacity = (cap.thermal ?? 0) * operators;
   e.renewableOutput = Math.min(need, ((cap.solar ?? 0) * (0.25 + 0.95 * v.env.sunshine) + (cap.wind ?? 0) * clamp(v.env.windSpeed / 5.2, 0, 1.7)) * boost);
-  e.fuelPrice = 4.2 * (v.intl.worldFuel / 100);
+  e.fuelPrice = 3.5 * (v.intl.worldFuel / 100);
   const fuelTarget = Math.max(e.fuelReserveDays, 1) * Math.min(need, e.thermalCapacity);
   const deliverable = 0.25 * fuelTarget * (1 - 0.8 * (v.intl.supplyDisruption / 100));
   const purchase = clamp(fuelTarget - e.fuelStock, 0, deliverable);
@@ -101,7 +101,7 @@ export function stepWater(c) {
 
   w.reservoirLevel = (w.reservoir / w.reservoirCapacity) * 100;
   w.daysOfWater = Math.min(9999, w.reservoir / Math.max(1, surface + v.agri.irrigation));
-  w.coverage = clamp(safeDiv((cap.waterNetwork ?? 0) * 0.94 + 20 * saturate(t.eff.water, 9000), Math.max(1, cap.operational)) * 100, 15, 100);
+  w.coverage = clamp(safeDiv((cap.waterNetwork ?? 0) * 0.78 + 20 * saturate(t.eff.water, 9000), Math.max(1, cap.operational)) * 100, 15, 100);
   w.sewageCapacity = cap.sewage ?? 0;
   const sewageRatio = clamp(safeDiv(w.sewageCapacity, w.served * 0.8, 0), 0, 1);
   w.quality = toward(w.quality, clamp(38 + 24 * w.supplyRatio + 18 * saturate(t.eff.water, 4500) + 10 * sewageRatio - 0.28 * v.env.pollution + 0.06 * v.tech.level, 0, 100), 0.04);

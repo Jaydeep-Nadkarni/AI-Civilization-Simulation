@@ -6,7 +6,7 @@ import { staffingFactor } from './labour.js';
 export function stepProductivity(c) {
   const { v } = c; const e = v.econ;
   const ratio = (x, ref) => Math.max(0.05, x / ref);
-  e.tfp = 100 * Math.pow(ratio(v.infra.index, 55), e.infraElasticity) * Math.pow(ratio(v.labour.skilledShare, 26), e.skillElasticity) * Math.pow(ratio(v.health.index, 55), e.healthElasticity) * Math.pow(ratio(v.tech.level, 40), e.techElasticity);
+  e.tfp = 100 * Math.pow(ratio(v.infra.index, 60), e.infraElasticity) * Math.pow(ratio(v.labour.skilledShare, 26), e.skillElasticity) * Math.pow(ratio(v.health.index, 58), e.healthElasticity) * Math.pow(ratio(v.tech.level, 40), e.techElasticity);
   return c;
 }
 

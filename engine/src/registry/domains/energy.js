@@ -21,7 +21,7 @@ export default domain('energy', 'Energy and Utilities', (d) => {
   d.rate('coverage', 'Electricity coverage', '%', 90, 0, 100, 'Buildings connected to supply.', 'gridCondition', 'energy: grid capacity against buildings');
   d.stock('fuelStock', 'Fuel reserve', 'kWh', 130000, 0, null, 'Energy content of stored fuel.', 'thermalOutput fuelReserveDays', 'energy: +purchases -burn');
   d.flow('fuelCost', 'Fuel and power purchases', 'INR/day', 0, 0, null, 'Spending on fuel and imported power.', 'fuelPrice thermalOutput gridImport', 'energy');
-  d.price('fuelPrice', 'Fuel price', 'INR/kWh', 4.2, 0.1, null, 'Cost of fuel per kWh generated.', 'intl.worldFuel', 'world market');
+  d.price('fuelPrice', 'Fuel price', 'INR/kWh', 3.5, 0.1, null, 'Cost of fuel per kWh generated.', 'intl.worldFuel', 'world market');
   d.price('generationCost', 'Average generation cost', 'INR/kWh', 0, 0, null, 'Fuel and import cost per kWh served.', 'fuelCost served', 'energy');
   d.rate('reserveMargin', 'Reserve margin', '%', 10, -100, null, 'Available supply over demand, minus one.', 'thermalCapacity renewableOutput gridLimit demand', 'energy');
   d.rate('renewableShare', 'Renewable share', '%', 0, 0, 100, 'Share of energy from solar and wind.', 'renewableOutput served', 'energy');

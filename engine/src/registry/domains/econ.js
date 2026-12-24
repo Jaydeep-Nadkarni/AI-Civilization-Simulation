@@ -40,5 +40,5 @@ export default domain('econ', 'Economy and GDP', (d) => {
   d.coef('labourElasticity', 'Labour elasticity', 'exponent', 0.68, 0, 1, 'Exponent on staffing in sector output; below one, so returns diminish.');
   d.coef('confidenceSpeed', 'Confidence adjustment speed', '1/day', 0.05, 0, 1, 'Daily partial adjustment of confidence.');
   d.coef('profitPayout', 'Profit payout ratio', 'ratio', 0.72, 0, 1, 'Share of after-tax profit distributed to households.');
-  d.coef('investmentPropensity', 'Investment propensity', 'ratio', 0.05, 0, 1, 'Daily probability scale for a profitable private project to be launched.');
+  d.coef('investmentPropensity', 'Investment propensity', 'ratio', 0.018, 0, 1, 'Daily probability scale for a profitable private project to be launched.');
 });

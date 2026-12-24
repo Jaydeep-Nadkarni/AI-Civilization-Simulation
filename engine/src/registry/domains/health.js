@@ -25,7 +25,7 @@ export default domain('health', 'Healthcare', (d) => {
   d.coef('baseTransmission', 'Base transmission', '1/day', 0.105, 0, 3, 'Transmission at reference sanitation with no outbreak.');
   d.coef('recoveryDays', 'Infectious period', 'days', 8, 1, 60, 'Average days infectious.');
   d.coef('caseFatality', 'Untreated fatality', 'ratio', 0.012, 0, 1, 'Death risk of an untreated infection; treatment cuts it by 80%.');
-  d.coef('baselineSickness', 'Baseline demand', 'per person/day', 0.031, 0, 1, 'Daily share of residents who seek care in normal times.');
-  d.coef('patientsPerDoctor', 'Patients per doctor', 'patients/day', 18, 1, 100, 'Daily patients one doctor can treat.');
-  d.coef('patientsPerNurse', 'Patients per nurse', 'patients/day', 6, 1, 100, 'Daily patients one nurse can support.');
+  d.coef('baselineSickness', 'Baseline demand', 'per person/day', 0.041, 0, 1, 'Daily share of residents who seek care in normal times.');
+  d.coef('patientsPerDoctor', 'Patients per doctor', 'patients/day', 15, 1, 100, 'Daily patients one doctor can treat.');
+  d.coef('patientsPerNurse', 'Patients per nurse', 'patients/day', 5, 1, 100, 'Daily patients one nurse can support.');
 });

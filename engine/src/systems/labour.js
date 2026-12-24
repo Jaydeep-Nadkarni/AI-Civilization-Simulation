@@ -22,7 +22,7 @@ function privateDemand(c) {
   const k = mood * wageDrag * cash * (1 + t.mod['labour.privateDemand']);
   const ind = clamp(t.s.plannedOutput / Math.max(1, v.ind.capacity), 0.15, 1);
   const com = clamp(v.trade.capacityUse / 96, 0.35, 1.02);
-  const freight = clamp((v.transport.freightDemand / Math.max(1, t.s.freightFull)) * 1.15, 0.45, 1);
+  const freight = clamp((v.transport.freightDemand / Math.max(1, t.s.freightFull)) * 1.5, 0.45, 1);
   return {
     farmers: cap.jobs.agriculture * clamp(k * 1.02, 0.3, 1),
     industrial: cap.jobs.industry * clamp(ind * k, 0.1, 1),
@@ -36,7 +36,7 @@ export function stepLabour(c) {
   const { t, v, u } = c;
   const l = v.labour; const p = v.pop;
   const working = p.age18to34 + p.age35to59;
-  const wantPart = 68 + 4 * (l.realWage / 100 - 1) * 10 * 0.3 + 0.05 * v.edu.childcare + 0.09 * v.health.index + t.mod['labour.participation'];
+  const wantPart = 64 + 4 * (l.realWage / 100 - 1) * 10 * 0.3 + 0.05 * v.edu.childcare + 0.09 * v.health.index + t.mod['labour.participation'];
   l.participation = toward(l.participation, clamp(wantPart, 40, 92), 0.02);
   l.force = Math.min(working, Math.round((working * l.participation) / 100));
   l.skilledShare = clamp(l.skilledShare, 0, 100);
