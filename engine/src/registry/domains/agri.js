@@ -3,7 +3,7 @@ export default domain('agri', 'Agriculture and Food Security', (d) => {
   d.stock('foodStock', 'Food inventory', 'kg', 30000, 0, null, 'Edible food in stores and warehouses.', 'harvest foodImports foodConsumed spoilage foodExports', 'agriculture: +harvest +imports -consumption -spoilage -exports');
   d.stock('storageCapacity', 'Food storage capacity', 'kg', 45000, 0, null, 'Maximum food that can be stored safely.', '', 'buildings: base + storage facilities');
   d.rate('foodCover', 'Food cover', 'days', 20, 0, null, 'Days the inventory would last.', 'foodStock foodNeed', 'agriculture');
-  d.flow('cropGrowth', 'Crop growth', 'kg/day', 0, 0, null, 'Harvest-equivalent biomass added today.', 'soilMoisture soilHealth farmers', 'agriculture: potential x growth factors');
+  d.flow('cropGrowth', 'Crop growth', 'kg/day', 0, 0, null, 'Harvest-equivalent biomass added today.', 'soilMoisture soilHealth labour.farmers', 'agriculture: potential x growth factors');
   d.flow('harvest', 'Harvest today', 'kg/day', 0, 0, null, 'Food harvested and delivered.', 'cropGrowth', 'agriculture: fields reaching maturity');
   d.flow('potentialYield', 'Potential yield', 'kg/day', 0, 0, null, 'Growth if no factor were limiting.', 'farmland', 'buildings: sum of farm capacity');
   d.rate('yieldFactor', 'Yield factor', 'ratio', 0.8, 0, 2, 'Actual growth over potential.', 'cropGrowth potentialYield', 'agriculture');
