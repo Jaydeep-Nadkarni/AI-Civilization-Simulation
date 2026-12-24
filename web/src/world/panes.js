@@ -1,0 +1,3 @@
+/** Where each viewport sits inside the map area, in CSS pixels. One pane fills it; four make a 2 by 2 grid. */
+export function layout(n, w, h) { if (n <= 1) return [{ x: 0, y: 0, w, h, scale: 1 }]; const g = 2; if (n === 2) { const pw = (w - g) / 2; return [0, 1].map((i) => ({ x: i * (pw + g), y: 0, w: pw, h, scale: 0.72 })); } const pw = (w - g) / 2; const ph = (h - g) / 2; return [0, 1, 2, 3].slice(0, n).map((i) => ({ x: (i % 2) * (pw + g), y: Math.floor(i / 2) * (ph + g), w: pw, h: ph, scale: 0.55 })); }
+export const paneAt = (panes, x, y) => panes.findIndex((p) => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
