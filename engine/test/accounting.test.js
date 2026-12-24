@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createLedger, transfer, ledgerSum, summariseDay } from '@fourtowns/engine/core/ledger.js';
+import { one, run, compare } from './helpers.js';
+
+test('a posting moves money and keeps the total', () => { const l = createLedger({ treasury: 1000, households: 500, firms: 200, external: 0 }); const s = ledgerSum(l); assert.equal(transfer(l, 'treasury', 'firms', 250.25, 'construction', null, 'health'), 250.25); assert.equal(l.bal.treasury, 74975); assert.equal(l.bal.firms, 45025); assert.equal(ledgerSum(l), s); });
+test('accounts cannot be overdrawn', () => { const l = createLedger({ treasury: 100, households: 0, firms: 0, external: 0 }); assert.equal(transfer(l, 'treasury', 'firms', 500, 'construction'), 100); assert.equal(l.bal.treasury, 0); assert.equal(transfer(l, 'treasury', 'firms', 1, 'construction'), 0); });
+test('unclassified treasury postings are refused', () => { const l = createLedger({ treasury: 100 }); assert.throws(() => transfer(l, 'treasury', 'firms', 1, 'mystery'), /Unclassified/); assert.throws(() => transfer(l, 'firms', 'treasury', 1, 'mystery'), /Unclassified/); });
+test('daily summary equals the change in treasury', () => { const l = createLedger({ treasury: 100, households: 100, firms: 0, external: 100 }); const a = l.bal.treasury; transfer(l, 'households', 'treasury', 30, 'income_tax'); transfer(l, 'treasury', 'firms', 12, 'construction'); transfer(l, 'external', 'treasury', 50, 'loan'); const d = summariseDay(l); assert.equal(d.netPaise, l.bal.treasury - a); assert.equal(d.revenue, 30); assert.equal(d.expenditure, 12); assert.equal(d.borrowed, 50); });
+test('treasury reconciles to the paisa over a year with events', () => { const sim = one(); const t = sim.towns.alpha; let prev = t.ledger.bal.treasury; while (!sim.done) { sim.step(); const net = summariseDay(t.ledger).netPaise; assert.equal(t.ledger.bal.treasury - prev, net); prev = t.ledger.bal.treasury; } });
+
+test('higher income tax raises revenue and lowers disposable income', () => { const { idle, acted } = compare(40, { 1: [{ type: 'adjust_tax', tax: 'income', rate: 16 }] }, { eventRate: 0 }); assert.equal(acted.fin.incomeTaxRate, 16); assert.ok(acted.fin.revIncomeTax > idle.fin.revIncomeTax * 1.3); assert.ok(acted.econ.disposableIncome < idle.econ.disposableIncome); assert.ok(acted.fin.taxCompliance <= idle.fin.taxCompliance); });
+test('a budget is spent through the treasury', () => { const { idle, acted } = compare(30, { 1: [{ type: 'set_budget', function: 'education', per_day: 9000 }] }, { eventRate: 0 }); assert.ok(acted.edu.programmeSpend > 8000 && acted.edu.programmeSpend <= 9400); assert.ok(acted.fin.treasury < idle.fin.treasury - 100000); assert.ok(acted.edu.quality > idle.edu.quality); });
+test('borrowing adds debt and interest, repayment removes them', () => {
+  const sim = one('alpha', { eventRate: 0 }); const t = sim.towns.alpha; const before = t.v.fin.treasury; const r = run(sim, 3, { 1: [{ type: 'borrow', amount: 10000000, term_days: 200 }] }); assert.equal(r[0].status, 'accepted'); assert.equal(t.v.fin.debt, 10000000); assert.ok(t.v.fin.treasury > before + 9000000); assert.ok(t.v.fin.expInterest > 0); assert.ok(t.v.fin.debtToGdp > 5);
+  run(sim, 5, { 4: [{ type: 'repay_debt', amount: 10000000 }] }); assert.equal(t.v.fin.debt, 0); run(sim, 7); assert.equal(t.v.fin.expInterest, 0);
+});
+test('a loan is repaid when it falls due', () => { const sim = one('alpha', { eventRate: 0 }); run(sim, 70, { 1: [{ type: 'borrow', amount: 5000000, term_days: 60 }] }); assert.equal(sim.towns.alpha.v.fin.debt, 0); assert.equal(sim.towns.alpha.loans.length, 0); });
