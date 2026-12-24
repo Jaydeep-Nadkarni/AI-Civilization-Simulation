@@ -19,7 +19,7 @@ const TUNABLE = { model: null, temperature: [0, 2], maxOutputTokens: [200, 64000
 export function runSpec(body = {}) {
   const profiles = loadProfiles(); const env = readEnv(); const c = body.config ?? {}; const o = body.options ?? {};
   const seed = String(c.seed ?? 'four-towns').trim().slice(0, 60); if (!/^[\w .-]{1,60}$/.test(seed)) throw new BadInput('Seed may use letters, digits, spaces, dots and dashes');
-  const weights = { ...DEFAULT_WEIGHTS }; for (const k in c.weights ?? {}) { if (!Object.hasOwn(KPI_BY_ID, k) && !(KPI_BY_ID instanceof Map && KPI_BY_ID.has(k))) throw new BadInput(`Unknown score weight "${k}"`); weights[k] = num(c.weights[k], 0, 100, weights[k], `Weight ${k}`); }
+  const weights = { ...DEFAULT_WEIGHTS }; for (const k in c.weights ?? {}) { if (!Object.hasOwn(KPI_BY_ID, k)) throw new BadInput(`Unknown score weight "${k}"`); weights[k] = num(c.weights[k], 0, 100, weights[k], `Weight ${k}`); }
   if (!Object.values(weights).some((x) => x > 0)) throw new BadInput('At least one score weight must be above zero');
   const config = { seed, days: num(c.days, 7, 365, 365, 'Days', true), eventRate: num(c.eventRate, 0, 3, 1, 'Event rate'), diplomacy: c.diplomacy !== false, maxActions: num(c.maxActions, 1, 30, 12, 'Actions per decision', true), weights };
   const options = { interval: num(o.interval, 1, 60, 7, 'Days between decisions', true), decideOnShock: o.decideOnShock !== false, onQuota: o.onQuota === 'fallback' ? 'fallback' : 'pause' };
