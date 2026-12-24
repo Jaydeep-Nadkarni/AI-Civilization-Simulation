@@ -11,7 +11,7 @@ export const roadsOn = (town, day) => { const base = session.maps[town]?.roads ?
 export function occupancy(frame) { const o = new Int32Array(GRID * GRID); for (const b of frame.b) { const d = defOf(b); for (let y = b[B.Y]; y < b[B.Y] + d.h; y++) for (let x = b[B.X]; x < b[B.X] + d.w; x++) o[at(x, y)] = b[B.ID]; } return o; }
 /** Colour per tile for a layer: Float32 r,g,b,a. Alpha 0 where the layer has no data. */
 export function layerColours(id, town, day, frame, roads) {
-  const L = LAYER_BY_ID[id]; if (!L || !frame) return null; const g = L.compute(frame, (p) => session.val(town, p, day), { roads, map: session.maps[town] }); const out = new Float32Array(GRID * GRID * 4); const stops = L.hue === 'warm' ? WARM : COOL; const cats = L.categories?.map((c) => toRGB(CATEGORY_COLOR[c]));
+  const L = LAYER_BY_ID[id]; if (!L || !frame) return null; const g = L.compute(frame, (p) => session.val(town, p, day), { roads, tiles: session.maps[town].tiles }); const out = new Float32Array(GRID * GRID * 4); const stops = L.hue === 'warm' ? WARM : COOL; const cats = L.categories?.map((c) => toRGB(CATEGORY_COLOR[c]));
   for (let i = 0; i < g.length; i++) { const x = g[i]; if (Number.isNaN(x)) continue; const c = cats ? cats[x] : ramp(x, stops); out[i * 4] = c[0]; out[i * 4 + 1] = c[1]; out[i * 4 + 2] = c[2]; out[i * 4 + 3] = 1; } return out;
 }
 const edges = new Map();
