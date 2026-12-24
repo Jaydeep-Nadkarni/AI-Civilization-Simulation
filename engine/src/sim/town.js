@@ -15,7 +15,7 @@ export function createTown({ id, name, variant }, seed) {
     id, name, v, mod: emptyMods(), cap: null, ledger: createLedger(OPENING),
     ...buildInitialWorld(seed, id, variant),
     staff: Object.fromEntries(PUBLIC_JOBS.map((j) => [j, v.labour[j]])), funds: {}, loans: [], works: [], queue: [], opportunities: [], crises: [], crisisLog: [], gov: null,
-    impl: Object.fromEntries(FUNCTION_IDS.map((f) => [f, 0.7])), spend: {}, eff: {}, log: [],
+    impl: Object.fromEntries(FUNCTION_IDS.map((f) => [f, 0.7])), spend: {}, eff: {}, log: [], trend: {},
     s: {
       ageing: [0, 0, 0, 0], migration: [], fiscalWin: [], cpi: [100], gdpWin: [], incomeWin: [], basePopulation: POPULATION, baseIncome: 0, plannedOutput: 230, freightFull: 30, wageBill: 190000,
       income14: 0, dividends: 20000, forestGrowth: 0, techPartners: 0, rights: 50, upkeepRatio: 1, welfareReach: 1, leakShare: 0.05, commercePower: 1, farmPower: 1, publicPower: 1, foodImportValue: 0, foodExportValue: 0,

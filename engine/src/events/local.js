@@ -15,7 +15,7 @@ export function damageBuilding(c, b, share, cause) {
   const s = clamp(share, 0.02, 0.95); const value = def.cost * s;
   b.condition = Math.max(5, b.condition - s * 100);
   b.repairDue = round((b.repairDue ?? 0) + value * v.disaster.repairPremium);
-  b.damageCause = cause;
+  b.damageCause = cause; b.damagedDay = day;
   if (s > 0.12 || b.condition < 45) setStatus(t, b, STATUS.DAMAGED, day, cause);
   // Owners of private buildings order their own repairs; public ones wait for a decision.
   if (b.owner === 'private') b.repairOrdered = 'private';

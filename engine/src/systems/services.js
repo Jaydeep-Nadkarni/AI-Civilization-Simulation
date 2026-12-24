@@ -1,6 +1,8 @@
 import { clamp, saturate, toward, safeDiv, mean } from '../core/util.js';
 import { poisson } from '../core/rng.js';
-import { STATUS } from '../world/catalogue.js';
+import { CATALOGUE, STATUS } from '../world/catalogue.js';
+
+const ESSENTIAL = new Set(['health', 'energy', 'water']);
 
 export function stepHealth(c) {
   const { t, v, u, world } = c;
@@ -210,6 +212,8 @@ export function stepInfrastructure(c) {
   const lift = 0.085 * saturate(t.eff.infra, 7500);
   const engineers = clamp(safeDiv(v.labour.engineers, 4 + cap.operational * 0.035, 1), 0.4, 1.1);
   for (const b of t.buildings) {
+    // Standing order: after ten days without a decision, maintenance crews start on essential services.
+    if (b.owner === 'public' && b.repairDue > 0 && !b.repairOrdered && ESSENTIAL.has(CATALOGUE[b.type].fn) && c.day - b.damagedDay >= 10 && n.programmeSpend > 0) { b.repairOrdered = 'public'; c.log('construction', `Standing order: ${CATALOGUE[b.type].name.toLowerCase()} repair begins`, { building: b.id }, 0); }
     if (b.status !== STATUS.OPERATIONAL) continue;
     const care = b.owner === 'public' ? t.s.upkeepRatio * engineers : 0.82 + 0.3 * clamp(v.econ.businessConfidence / 100, 0, 1);
     const wear = n.decayRate * (1 + Math.max(0, v.env.rainfall - 20) / 40);

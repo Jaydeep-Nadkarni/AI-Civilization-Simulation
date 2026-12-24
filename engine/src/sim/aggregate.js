@@ -23,6 +23,10 @@ export function aggregate(c) {
   return c;
 }
 
+/** Indicators whose recent path is kept in state, so any controller can be shown a trend. */
+export const TRENDED = ['econ.gdpDaily', 'econ.gdpReal', 'econ.gdpGrowth', 'econ.gdpPerCapita', 'econ.householdIncome', 'econ.inflation', 'econ.cpi', 'econ.businessConfidence', 'econ.resilience', 'fin.treasury', 'fin.structuralBalance', 'fin.debt', 'fin.creditRating', 'pop.total', 'pop.growth', 'labour.employmentRate', 'labour.unemploymentRate', 'labour.unrest', 'agri.foodCover', 'agri.foodSecurity', 'agri.foodPrice', 'agri.yieldFactor', 'ind.output', 'infra.index', 'infra.condition', 'infra.backlog', 'health.index', 'health.access', 'health.infected', 'health.medicineStock', 'edu.index', 'edu.quality', 'energy.reliability', 'energy.reserveMargin', 'env.index', 'env.pollution', 'trade.balance', 'trade.logisticsIndex', 'trade.capacityUse', 'housing.vacancyRate', 'housing.affordability', 'gov.approval', 'gov.trust', 'gov.stability', 'gov.corruption', 'gov.adminEfficiency', 'gov.crimeRate', 'gov.caseBacklog', 'tech.level', 'transport.congestion', 'transport.roadCondition', 'water.reservoirLevel', 'water.supplyRatio', 'water.sanitation', 'disaster.preparedness', 'social.happiness', 'social.povertyRate', 'social.gini', 'intl.relations'];
+export function recordTrend(t) { for (const id of TRENDED) { const [d, n] = id.split('.'); pushWindow((t.trend[id] ??= []), Math.round(t.v[d][n] * 1000) / 1000, 31); } }
+
 /** Spread the day's headcounts over buildings, for the map and the inspector. */
 export function annotateBuildings(t) {
   const { v, cap } = t; const l = v.labour;

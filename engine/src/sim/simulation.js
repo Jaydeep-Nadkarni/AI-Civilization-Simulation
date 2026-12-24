@@ -23,7 +23,7 @@ import { stepSociety } from '../systems/society.js';
 import { executeDecision } from '../actions/execute.js';
 import { kpiValues, score, DEFAULT_WEIGHTS } from '../analytics/kpi.js';
 import { createTown, OPENING, POPULATION } from './town.js';
-import { aggregate, annotateBuildings } from './aggregate.js';
+import { aggregate, annotateBuildings, recordTrend } from './aggregate.js';
 import { collectMods } from './mods.js';
 import { checkTown, checkSim } from './invariants.js';
 
@@ -114,7 +114,7 @@ export class Simulation {
       Object.assign(s, { basket0: undefined, cpi: [100], caseAcc: 0, doneAcc: 0, migration: [], ageing: [0, 0, 0, 0] }); v.econ.cpi = 100; v.econ.inflation = 4; v.econ.expectedInflation = 4; v.econ.inflationMomentum = 4;
       v.labour.wageIndex = 100; v.labour.realWage = 100;
       v.econ.gdpReal = v.econ.gdpNominal; v.econ.gdpBase = v.econ.gdpNominal; v.econ.gdpGrowth = 0; v.econ.gdpPerCapita = v.econ.gdpNominal / POPULATION; s.baseIncome = v.econ.householdIncome;
-      t.log = []; t.spatial = []; t.queue = [];
+      t.log = []; t.spatial = []; t.queue = []; t.trend = {}; recordTrend(t);
       this.openingSum[id] = ledgerSum(L); this.base[id] = kpiValues(v); this.scores[id] = score(v, this.base[id], this.config.weights);
     }
   }
@@ -141,7 +141,7 @@ export class Simulation {
     for (const t of list) { const r = runDay(this, t, day, { decision: decisions[t.id] ?? null }); ctx[t.id] = r.c; out[t.id] = { results: r.results }; }
     // Books close after every town has acted, because agreements can move money between towns.
     const bad = [];
-    for (const t of list) { endDay(this, t, ctx[t.id]); bad.push(...checkTown(t, this.openingSum[t.id])); this.scores[t.id] = score(t.v, this.base[t.id], this.config.weights); }
+    for (const t of list) { endDay(this, t, ctx[t.id]); bad.push(...checkTown(t, this.openingSum[t.id])); this.scores[t.id] = score(t.v, this.base[t.id], this.config.weights); recordTrend(t); }
     bad.push(...checkSim(this));
     this.day = day;
     if (bad.length) throw new InvariantError(day, bad);
