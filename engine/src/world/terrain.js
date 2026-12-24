@@ -21,6 +21,12 @@ function valueNoise(seed, stream, x, y, scale, layer) {
   return a + (b - a) * s(fy);
 }
 
+// The founding settlement area is kept clear of trees so every town starts on the same open ground.
+function inPlanArea(X, Y, variant) {
+  const [dx, dy] = [[X, Y], [-X, Y], [Y, X], [-Y, X]][variant];
+  return (Math.abs(dx) <= 15 && dy >= -15 && dy <= 14) || (dx >= -16 && dx <= 13 && dy > 14 && dy <= 28);
+}
+
 export function generateTerrain(seed, townId, variant) {
   const stream = `map:${townId}`;
   const tiles = new Uint8Array(GRID * GRID);
@@ -30,7 +36,7 @@ export function generateTerrain(seed, townId, variant) {
   // A river that runs beside the town core. The side and direction come from the variant.
   const phase = rand(seed, stream, 0, 'river-phase') * Math.PI * 2;
   const bend = 2.2 + rand(seed, stream, 0, 'river-bend') * 2.4;
-  const offset = 15 + rand(seed, stream, 0, 'river-offset') * 3;
+  const offset = 19 + rand(seed, stream, 0, 'river-offset') * 3;
   const river = (t) => c + (variant % 2 ? -1 : 1) * offset + Math.sin(t / 9 + phase) * bend + Math.sin(t / 4.1 + phase * 2) * 0.8;
   const horizontal = variant >= 2;
 
@@ -52,6 +58,7 @@ export function generateTerrain(seed, townId, variant) {
     for (let x = 0; x < GRID; x++) {
       const i = idx(x, y);
       if (tiles[i] !== TILE.LAND) continue;
+      if (inPlanArea(x - c, y - c, variant)) continue;
       const edge = Math.max(Math.abs(x - c), Math.abs(y - c)) / c;
       forest.push([valueNoise(seed, stream, x, y, 9, 3) + edge * 1.35, i]);
     }

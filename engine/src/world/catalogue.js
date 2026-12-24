@@ -21,9 +21,9 @@ const LIST = [
   def('shopping_complex', 'Shopping complex', 'commercial', [3, 2], 74 * L, 80, 1250, 38, { owner: 'either', fn: 'commerce', effects: { services: 36000 }, energy: 340, life: 35 }),
   def('warehouse', 'Warehouse', 'commercial', [2, 1], 17 * L, 32, 240, 6, { owner: 'either', fn: 'transport', effects: { freight: 6, foodStorage: 9000 }, energy: 40, life: 35 }),
   // Industrial
-  def('factory', 'Factory', 'industrial', [3, 2], 96 * L, 78, 1900, 46, { owner: 'either', fn: 'industry', effects: { goods: 88 }, pollution: 1.25, life: 30 }),
-  def('manufacturing_plant', 'Manufacturing plant', 'industrial', [3, 3], 168 * L, 105, 3100, 70, { owner: 'either', fn: 'industry', effects: { goods: 152 }, pollution: 1.9, life: 30 }),
-  def('processing_facility', 'Processing facility', 'industrial', [2, 2], 44 * L, 55, 900, 24, { owner: 'either', fn: 'industry', effects: { goods: 40, foodSaving: 0.25 }, pollution: 0.55, life: 30 }),
+  def('factory', 'Factory', 'industrial', [3, 2], 118 * L, 78, 1900, 46, { owner: 'either', fn: 'industry', effects: { goods: 152 }, pollution: 1.25, life: 30 }),
+  def('manufacturing_plant', 'Manufacturing plant', 'industrial', [3, 3], 192 * L, 105, 3100, 70, { owner: 'either', fn: 'industry', effects: { goods: 245 }, pollution: 1.9, life: 30 }),
+  def('processing_facility', 'Processing facility', 'industrial', [2, 2], 58 * L, 55, 900, 24, { owner: 'either', fn: 'industry', effects: { goods: 78, foodSaving: 0.25 }, pollution: 0.55, life: 30 }),
   def('industrial_warehouse', 'Industrial warehouse', 'industrial', [2, 2], 24 * L, 38, 320, 8, { owner: 'either', fn: 'industry', effects: { freight: 11, materials: 6 }, energy: 45, life: 35 }),
   // Agriculture
   def('farm', 'Farm', 'agriculture', [4, 3], 14 * L, 28, 180, 5, { owner: 'either', fn: 'agriculture', effects: { crops: 122, farmland: 2.4 }, energy: 14, life: 40 }),
@@ -37,7 +37,7 @@ const LIST = [
   def('railway', 'Railway station', 'infrastructure', [4, 2], 210 * L, 135, 3400, 18, { fn: 'transport', effects: { rail: 60, freight: 45, transit: 18 }, energy: 260, life: 60, max: 1 }),
   def('water_works', 'Water works', 'infrastructure', [2, 2], 46 * L, 58, 900, 4, { fn: 'water', effects: { waterTreatment: 270, waterNetwork: 90 }, energy: 190, life: 35, site: 'water' }),
   def('substation', 'Electricity substation', 'infrastructure', [1, 1], 21 * L, 34, 320, 1, { fn: 'energy', effects: { gridNetwork: 80, gridImport: 900 }, life: 35 }),
-  def('power_station', 'Power station', 'infrastructure', [3, 2], 118 * L, 92, 2500, 14, { fn: 'energy', effects: { thermal: 7600 }, pollution: 1.0, life: 30 }),
+  def('power_station', 'Power station', 'infrastructure', [3, 2], 118 * L, 92, 2500, 14, { fn: 'energy', effects: { thermal: 8300 }, pollution: 1.0, life: 30 }),
   def('solar_farm', 'Solar farm', 'infrastructure', [4, 2], 64 * L, 42, 320, 2, { fn: 'energy', effects: { solar: 2700 }, life: 25 }),
   def('wind_farm', 'Wind farm', 'infrastructure', [3, 2], 78 * L, 55, 520, 2, { fn: 'energy', effects: { wind: 2900 }, life: 25 }),
   def('bus_depot', 'Transit depot', 'infrastructure', [2, 2], 31 * L, 42, 900, 14, { fn: 'transport', effects: { transit: 38, freight: 6 }, energy: 60, life: 30 }),

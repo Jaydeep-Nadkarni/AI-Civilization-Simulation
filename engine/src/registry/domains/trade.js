@@ -22,6 +22,6 @@ export default domain('trade', 'Trade and Commerce', (d) => {
   d.lever('budget', 'Commerce budget', 'INR/day', 800, 0, 400000, 'Market development and business support.', '', 'action set_budget');
   d.flow('programmeSpend', 'Commerce programme spend', 'INR/day', 0, 0, null, 'Actual spending including one-off allocations.', 'budget', 'fiscal');
   d.coef('exportElasticity', 'Export price elasticity', 'exponent', -1.5, -6, 0, 'Response of export demand to price.');
-  d.coef('exportBase', 'Reference export demand', 'units/day', 132, 0, null, 'Export demand at reference price, demand and access.');
+  d.coef('exportBase', 'Reference export demand', 'units/day', 205, 0, null, 'Export demand at reference price, demand and access.');
   d.coef('retailMarkup', 'Retail margin rate', 'ratio', 0.24, 0, 1, 'Margin over farm-gate and factory price.');
 });
