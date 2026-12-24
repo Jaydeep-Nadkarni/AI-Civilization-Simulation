@@ -1,0 +1,8 @@
+{
+  "name": "@fourtowns/engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure, dependency-free simulation engine. No I/O, no network, no AI providers.",
+  "exports": { ".": "./src/index.js", "./*": "./src/*" }
+}

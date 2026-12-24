@@ -1,0 +1,10 @@
+{
+  "name": "@fourtowns/agents",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Controllers: LLM adapters, decision protocol, mock providers and the rule-based baseline.",
+  "exports": { ".": "./src/index.js", "./*": "./src/*" },
+  "dependencies": { "@fourtowns/engine": "1.0.0" },
+  "optionalDependencies": { "@anthropic-ai/sdk": "*" }
+}
