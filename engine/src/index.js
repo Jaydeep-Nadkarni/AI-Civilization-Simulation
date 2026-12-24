@@ -23,3 +23,4 @@ export { LAYERS, LAYER_BY_ID } from './world/layers.js';
 export { FORECAST_METRICS, cleanForecasts, evaluateForecast } from './analytics/forecast.js';
 export { opportunityCost } from './actions/execute.js';
 export { CRISIS_INFO } from './events/local.js';
+export { periodsUpTo, buildPeriod, decisionWeight } from './report/periodic.js';

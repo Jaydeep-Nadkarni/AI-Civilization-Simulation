@@ -39,7 +39,7 @@ export const PERSONAS = {
     voice: 'Build what lasts: clean power, water, land and trust.',
     founding: {
       government_type: 'Stewardship council', principles: ['Leave the land better', 'Rule by evidence', 'Share power'],
-      leadership: { title: 'Lead Steward', selection: 'peer_council', term_days: 240, salary: 1600 }, legislature: { name: 'Citizens Panel', seats: 11, selection: 'sortition', pass_threshold_pct: 55, paid: false }, lawmaking: 'council', tax_authority: 'executive', amendment: { mechanism: 'council', threshold_pct: 66 },
+      leadership: { title: 'Lead Steward', selection: 'council_rotation', term_days: 240, salary: 1600 }, legislature: { name: 'Citizens Panel', seats: 11, selection: 'sortition', pass_threshold_pct: 55, paid: false }, lawmaking: 'council', tax_authority: 'executive', amendment: { mechanism: 'council', threshold_pct: 66 },
       judiciary: { independence: 70, review: true, appointment: 'merit_commission', courts: [{ name: 'Land and Town Court', type: 'general', judges: 2 }] }, rights: { expression: 75, property: 55, privacy: 65, assembly: 75, fairTrial: 75, welfare: 60 }, franchise: 'universal', participation: { assemblies: true, petitions: true, referendums: false }, decentralisation: 45,
       emergency: { allowed: true, max_days: 30, needs_approval: false }, military: { allowed: false }, fiscal: { debt_ceiling_pct: 20, max_income_tax_pct: 30, min_reserve: 6000000 },
       clauses: [{ section: 'responsibilities', title: 'Duty of stewardship', text: 'Public decisions must state their effect on land, water and air.' }, { section: 'regional', title: 'District voice', text: 'Districts advise on works within their bounds.' }],
