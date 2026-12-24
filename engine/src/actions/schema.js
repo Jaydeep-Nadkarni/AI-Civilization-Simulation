@@ -24,7 +24,7 @@ const LIST = [
   // Money
   A('adjust_tax', 'finance', { tax: e(TAX_IDS), rate: n(0, 50) }, 'New rate in percent. Goes to whoever holds tax authority under the constitution.'),
   A('set_budget', 'finance', { function: e(BUDGET_IDS), per_day: n(0, 400000) }, 'Recurring programme budget, INR/day.'),
-  A('allocate_budget', 'finance', { function: e(BUDGET_IDS), amount: n(10000, 50000000) }, 'One-off allocation, spent over 30 days.'),
+  A('allocate_budget', 'finance', { function: e(BUDGET_IDS), amount: n(10000, 50000000) }, 'One-off addition to one programme budget, spent over 30 days. Never needed to fund other actions: opportunities, buildings and staff pay for themselves.'),
   A('borrow', 'finance', { amount: n(100000, 100000000), term_days: i(60, 730) }, 'Loan at the current interest rate, repaid in full at the end.'),
   A('repay_debt', 'finance', { amount: n(10000, 1000000000) }, 'Pays the most expensive loan first.'),
   A('set_policy', 'policy', { policy: e(POLICY_IDS), value: n(0, 100000000) }, 'Sets a policy lever.'),
@@ -71,6 +71,14 @@ export const ACTIONS = Object.fromEntries(LIST.map((a) => [a.type, a]));
 export const ACTION_TYPES = LIST.map((a) => a.type);
 
 const bad = (code, message, field) => ({ ok: false, code, message, field });
+/** Says what is wrong with a name and, where it can, what was probably meant. The full lists are in the reference. */
+function unknownName(name, values, x) {
+  const said = String(x).slice(0, 40); if (values.length <= 14) return `${name} must be one of: ${values.join(', ')}`;
+  if (name !== 'instrument' && INSTRUMENT_IDS.includes(x)) return `"${said}" is a law, not a ${name}: use propose_law with instrument "${said}"`;
+  if (name !== 'policy' && POLICY_IDS.includes(x)) return `"${said}" is a policy, not a ${name}: use set_policy`;
+  const words = said.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2); const near = values.filter((v) => words.some((w) => v.toLowerCase().split('_').some((q) => q === w || (w.length > 4 && q.startsWith(w.slice(0, 5)))))).slice(0, 4);
+  return `${name} "${said}" does not exist${near.length ? `; closest: ${near.join(', ')}` : ', see the reference'}`;
+}
 
 function checkField(name, spec, x) {
   if (x === undefined || x === null || x === '') {
@@ -86,7 +94,7 @@ function checkField(name, spec, x) {
       if (y < spec.min || y > spec.max) return { error: `${name} must be between ${spec.min} and ${spec.max}` };
       return { value: y };
     }
-    case 'enum': return spec.values.includes(x) ? { value: x } : { error: `${name} must be one of: ${spec.values.length > 14 ? `${spec.values.slice(0, 14).join(', ')}, ...` : spec.values.join(', ')}` };
+    case 'enum': return spec.values.includes(x) ? { value: x } : { error: unknownName(name, spec.values, x) };
     case 'string': { if (typeof x !== 'string') return { error: `${name} must be text` }; const y = x.replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim(); return y ? { value: y.slice(0, spec.max) } : { error: `${name} is empty` }; }
     case 'boolean': return typeof x === 'boolean' ? { value: x } : { error: `${name} must be true or false` };
     case 'list': {

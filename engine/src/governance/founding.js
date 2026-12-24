@@ -119,7 +119,7 @@ export function establish(c, doc, { provisional = false } = {}) {
   const g = {
     founded: !provisional, foundedDay: provisional ? null : day, personSeq: old?.personSeq ?? 0, seq: old?.seq ?? 1,
     name: doc.name, constitution: null, history: old?.history ?? [], positions: [], departments: [], courts: [], legislature: null, laws: old?.laws ?? [], bills: [], elections: old?.elections ?? [],
-    cases: old?.cases ?? [], leaders: old?.leaders ?? [], emergency: null, fidelity: old?.fidelity ?? 70, continuity: provisional ? 0 : 9, nextElectionDay: null,
+    cases: old?.cases ?? [], leaders: old?.founded ? old.leaders : [], emergency: null, fidelity: old?.fidelity ?? 70, continuity: provisional ? 0 : 9, nextElectionDay: null,
     stats: old?.stats ?? { passed: 0, rejected: 0, struck: 0, casesFiled: 0, casesResolved: 0, amendments: 0, turnout: [] },
   };
   t.gov = g;

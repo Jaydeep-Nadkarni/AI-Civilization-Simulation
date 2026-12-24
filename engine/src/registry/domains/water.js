@@ -9,7 +9,7 @@ export default domain('water', 'Water and Sanitation', (d) => {
   d.flow('evaporation', 'Evaporation', 'kL/day', 0, 0, null, 'Loss from the reservoir surface.', 'reservoir env.temperature', 'water');
   d.flow('demand', 'Water demand', 'kL/day', 0, 0, null, 'Potable demand.', 'pop.total ind.output tariff rationing', 'water');
   d.flow('served', 'Water supplied', 'kL/day', 0, 0, null, 'Potable water delivered.', 'demand treatmentCapacity reservoir', 'water: least of demand, treatment and source');
-  d.flow('treatmentCapacity', 'Treatment capacity', 'kL/day', 0, 0, null, 'Potable water that can be treated.', 'energy.reliability', 'buildings: water works');
+  d.flow('treatmentCapacity', 'Water treatment capacity', 'kL/day', 0, 0, null, 'Potable water that can be treated.', 'energy.reliability', 'buildings: water works');
   d.rate('supplyRatio', 'Water supply ratio', 'ratio', 1, 0, 1, 'Supplied over demanded.', 'served demand', 'water');
   d.rate('coverage', 'Piped water coverage', '%', 84, 0, 100, 'Buildings on the network.', 'programmeSpend', 'water: network against buildings');
   d.index('quality', 'Water quality', 'index', 66, 0, 100, 'Safety of drinking water.', 'treatmentCapacity env.pollution programmeSpend', 'water: partial adjustment');

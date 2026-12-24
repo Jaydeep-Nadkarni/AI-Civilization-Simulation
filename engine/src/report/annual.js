@@ -1,10 +1,10 @@
 import { getParam, PARAM_INDEX, PARAMS } from '../registry/index.js';
 import { KPIS, PENALTIES, finalScore, normalise } from '../analytics/kpi.js';
-import { CATALOGUE } from '../world/catalogue.js';
+import { CATALOGUE, buildingText } from '../world/catalogue.js';
 import { EVENTS } from '../events/catalogue.js';
 import { FUNCTION_BY_ID } from '../core/functions.js';
 import { describe } from '../actions/execute.js';
-import { formatINR, mean, round, safeDiv, sum } from '../core/util.js';
+import { formatINR, mean, round, safeDiv, sum, count, lowerFirst } from '../core/util.js';
 
 // The annual report is a pure function of recorded history. It states figures and the evidence for
 // them; where a claim depends on a method (effect of a decision, forecast accuracy) it names it.
@@ -55,13 +55,13 @@ function narrative(town, facts, crises, ctx) {
   const kpis = KPIS.map((q) => { const p = normalise(q, getParam(town.state.v, q.param), town.base[q.id]); const p0 = normalise(q, town.base[q.id], town.base[q.id]); return { q, change: p - p0, p }; });
   const up = [...kpis].sort((a, b) => b.change - a.change).filter((x) => x.change > 2).slice(0, 3); const down = [...kpis].sort((a, b) => a.change - b.change).filter((x) => x.change < -2).slice(0, 3);
   out.push(`Real GDP moved ${pct(k('econ.gdpReal'), e('econ.gdpReal'))}% and the treasury went from ${formatINR(k('fin.treasury'))} to ${formatINR(e('fin.treasury'))}, with ${formatINR(total(s, 'fin.expCapital'))} spent on building and repair and ${formatINR(e('fin.debt'))} of debt at the end.`);
-  if (up.length) out.push(`The largest gains were in ${up.map((x) => `${x.q.name.toLowerCase()} (+${x.change.toFixed(0)} points)`).join(', ')}.`);
-  if (down.length) out.push(`The largest losses were in ${down.map((x) => `${x.q.name.toLowerCase()} (${x.change.toFixed(0)} points)`).join(', ')}.`);
+  if (up.length) out.push(`The largest gains were in ${up.map((x) => `${lowerFirst(x.q.name)} (+${x.change.toFixed(0)} points)`).join(', ')}.`);
+  if (down.length) out.push(`The largest losses were in ${down.map((x) => `${lowerFirst(x.q.name)} (${x.change.toFixed(0)} points)`).join(', ')}.`);
   const built = town.state.buildings.filter((b) => b.origin === 'public' && b.completedDay); const types = {}; for (const b of built) types[b.type] = (types[b.type] ?? 0) + 1;
-  out.push(built.length ? `The government completed ${built.length} buildings: ${Object.entries(types).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([x, n]) => `${n} ${CATALOGUE[x].name.toLowerCase()}`).join(', ')}.` : 'The government completed no buildings.');
+  out.push(built.length ? `The government completed ${count(built.length, 'building')}: ${Object.entries(types).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([x, n]) => buildingText(x, n)).join(', ')}.` : 'The government completed no buildings.');
   const kinds = {}; for (const c of town.state.crisisLog) kinds[c.name] = (kinds[c.name] ?? 0) + 1;
-  if (town.state.crisisLog.length) out.push(`It went through ${town.state.crisisLog.length} local crises (${Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([x, n]) => `${x.toLowerCase()}${n > 1 ? ` x${n}` : ''}`).join(', ')}), ${crises.excessDeaths} excess deaths and ${formatINR(crises.damage)} of damage.`);
-  if (facts.actions) out.push(`Its controller made ${facts.decisions} decisions with ${facts.actions} actions; ${facts.rejected} were rejected${facts.fallbacks ? ` and ${facts.fallbacks} decision${facts.fallbacks === 1 ? '' : 's'} failed, leaving existing policy in force` : ''}.`);
+  if (town.state.crisisLog.length) out.push(`It went through ${count(town.state.crisisLog.length, 'local crisis', 'local crises')} (${Object.entries(kinds).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([x, n]) => `${x.toLowerCase()}${n > 1 ? ` ${n} times` : ''}`).join(', ')}), ${count(crises.excessDeaths, 'excess death')} and ${formatINR(crises.damage)} of damage.`);
+  if (facts.actions) out.push(`Its controller made ${count(facts.decisions, 'decision')} with ${count(facts.actions, 'action')}; ${facts.rejected ? `${facts.rejected} more ${facts.rejected === 1 ? 'was' : 'were'}` : 'none were'} rejected${facts.fallbacks ? ` and ${facts.fallbacks} decision${facts.fallbacks === 1 ? '' : 's'} failed, leaving existing policy in force` : ''}.`);
   const pen = town.finalPenalties; if (Object.keys(pen).length) out.push(`Penalties at year end: ${Object.entries(pen).map(([id, x]) => `${PENALTIES.find((q) => q.id === id).name.toLowerCase()} (-${x.toFixed(1)})`).join(', ')}.`);
   const cf = ctx.counterfactual?.[town.id]; if (cf?.length) { const b = cf[0]; const w = cf[cf.length - 1]; if (b.effect > 0.05) out.push(`Its most valuable decision, on day ${b.day}, was worth ${b.effect.toFixed(1)} points: ${b.text}.`); if (w.effect < -0.05) out.push(`Its most costly, on day ${w.day}, lost ${(-w.effect).toFixed(1)} points: ${w.text}.`); }
   return out;
@@ -118,8 +118,8 @@ export function buildReport(input) {
     baseline: base ? { id: base.id, name: base.name, against: towns.filter((t) => t !== base).map((t) => ({ id: t.id, name: t.name, lead: round(t.final - base.final, 2), better: KPIS.filter((k) => { const a = normalise(k, last(t.series, k.param), t.base[k.id]); const b = normalise(k, last(base.series, k.param), base.base[k.id]); return a > b + 0.5; }).map((k) => k.name) })) } : null,
     institutions: INSTITUTIONAL.map(([id, name, param, better]) => ({ id, name, better, towns: Object.fromEntries(towns.map((t) => [t.id, { start: first(t.series, param), end: last(t.series, param), mean: yearMean(t.series, param) }])) })).concat([
       { id: 'constitutional_stability', name: 'Constitutional stability', better: 'high', towns: Object.fromEntries(towns.map((t) => [t.id, { end: Math.max(0, 100 - 9 * t.state.gov.stats.amendments - 6 * t.state.gov.stats.struck - (t.state.gov.leaders.length - 1) * 4) }])) },
-      { id: 'defence_spend', name: 'Defence spending', better: 'neutral', money: true, towns: Object.fromEntries(towns.map((t) => [t.id, { end: total(t.series, 'gov.defenceSpend') }])) },
-      { id: 'workforce_efficiency', name: 'GDP per public employee', better: 'high', money: true, towns: Object.fromEntries(towns.map((t) => [t.id, { start: safeDiv(first(t.series, 'econ.gdpReal'), first(t.series, 'labour.publicEmployees')), end: safeDiv(last(t.series, 'econ.gdpReal'), last(t.series, 'labour.publicEmployees')) }])) }]),
+      { id: 'defence_spend', name: 'Defence spending', better: 'neutral', unit: 'INR', towns: Object.fromEntries(towns.map((t) => [t.id, { end: total(t.series, 'gov.defenceSpend') }])) },
+      { id: 'workforce_efficiency', name: 'GDP per public employee', better: 'high', unit: 'INR/yr', towns: Object.fromEntries(towns.map((t) => [t.id, { start: safeDiv(first(t.series, 'econ.gdpReal'), first(t.series, 'labour.publicEmployees')), end: safeDiv(last(t.series, 'econ.gdpReal'), last(t.series, 'labour.publicEmployees')) }])) }]),
     civilisations: Object.fromEntries(towns.map((t) => [t.id, civilisation(t)])), diplomacy: input.diplomacy ? { treaties: input.diplomacy.treaties, sanctions: input.diplomacy.sanctions, disputes: input.diplomacy.disputes, relations: input.diplomacy.relations } : null,
     answers: [
       Q('Which town reached the highest GDP?', best((t) => last(t.series, 'econ.gdpReal')), 'INR/yr'), Q('Which town had the best GDP growth?', winners.economicGrowth, '%'), Q('Which town managed money most efficiently?', winners.efficiency, 'points per crore', 'Score gained plus net worth kept, per crore spent'), Q('Which town improved quality of life the most?', winners.qualityOfLife, 'points', 'Mean change in happiness, health, education, safety and services, less the rise in poverty'),

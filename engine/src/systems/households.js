@@ -99,6 +99,7 @@ export function stepMarkets(c) {
   const dividends = transfer(L, 'firms', 'households', net * e.profitPayout * cushion, 'dividends');
   const dividendTax = transfer(L, 'households', 'treasury', dividends * (f.incomeTaxRate / 100) * comply, 'income_tax', 'dividends');
   s.dividends = dividends - dividendTax;
+  s.dividends14 = toward(s.dividends14 ?? s.dividends, s.dividends, 1 / 14);
   v.social.ownershipShare = safeDiv(s.dividends, income) * 100;
 
   tr.exports = g.exportRevenue + s.foodExportValue + tr.businessServices;

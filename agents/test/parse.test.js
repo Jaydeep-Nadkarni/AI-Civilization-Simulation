@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDecision, extractJSON, validateProfile, redact, fromStatus, PRESETS, governingPrompt, openingOf, buildObservation, newMemory, markSeen } from '@fourtowns/agents';
+import { parseDecision, extractJSON, validateProfile, redact, fromStatus, PRESETS, governingPrompt, openingOf, buildObservation, fitObservation, newMemory, markSeen } from '@fourtowns/agents';
 import { Simulation, snapshot, ACTION_TYPES } from '@fourtowns/engine';
 
 test('JSON is found inside fences, reasoning tags and prose', () => { for (const s of ['{"a":1}', '```json\n{"a":1}\n```', '<think>{"a":9}</think>{"a":1}', 'Sure! {"a":1} Hope that helps.', '{"a":1}\n\n{"b":2}']) assert.equal(extractJSON(s).value?.a, 1, s); assert.deepEqual(extractJSON('{"s":"a } brace"} x').value, { s: 'a } brace' }); });
@@ -18,3 +18,9 @@ test('rate limits and quotas are told apart', () => { const h = (x) => new Heade
 
 test('the prompt names every action, is the same for all towns and stays small', () => { const sim = new Simulation(); const [a, b] = ['alpha', 'gamma'].map((id) => governingPrompt({ days: 365, maxActions: 12, interval: 7, weights: sim.config.weights, diplomacy: true, opening: openingOf(snapshot(sim, id)) })); assert.equal(a, b); for (const t of ACTION_TYPES) assert.ok(a.includes(t), t); assert.ok(a.length / 3.6 < 5000, `${a.length / 3.6} tokens`); });
 test('observations are compact and send only what changed', () => { const sim = new Simulation({ eventRate: 0 }); const m = newMemory(); const opening = openingOf(snapshot(sim, 'alpha')); const s = snapshot(sim, 'alpha'); const first = JSON.stringify(buildObservation(s, m, opening)); markSeen(s, m); assert.ok(first.length < 6000, `${first.length}`); assert.ok(!first.includes('beta') || !/"treasury":[^}]*beta/.test(first)); sim.step(); const o = buildObservation(snapshot(sim, 'alpha'), m, opening); assert.ok(o.construction && o.money && o.state && o.score); });
+test('a long observation loses extra detail first, keeps headline state and says so', () => {
+  const o = { state: { fin: { treasury: 1 } }, requested: { agri: { a: 'x'.repeat(900) }, energy: { b: 'y'.repeat(900) } }, moved: { m: 1 }, last_decisions: [1, 2, 3, 4] };
+  const same = fitObservation(structuredClone(o), Infinity); assert.deepEqual(same, o);
+  const mid = fitObservation(structuredClone(o), 1200); assert.deepEqual(Object.keys(mid.requested), ['agri']); assert.deepEqual(mid.left_out_for_length, ['requested energy']);
+  const small = fitObservation(structuredClone(o), 10); assert.deepEqual(small.state, o.state); assert.equal(small.requested, undefined); assert.equal(small.last_decisions.length, 2);
+});

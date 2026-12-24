@@ -18,7 +18,7 @@ export function createTown({ id, name, variant }, seed) {
     impl: Object.fromEntries(FUNCTION_IDS.map((f) => [f, 0.7])), spend: {}, eff: {}, log: [], trend: {},
     s: {
       ageing: [0, 0, 0, 0], migration: [], fiscalWin: [], cpi: [100], gdpWin: [], incomeWin: [], basePopulation: POPULATION, baseIncome: 0, plannedOutput: 230, freightFull: 30, wageBill: 190000,
-      income14: 0, dividends: 20000, forestGrowth: 0, techPartners: 0, rights: 50, upkeepRatio: 1, welfareReach: 1, leakShare: 0.05, commercePower: 1, farmPower: 1, publicPower: 1, foodImportValue: 0, foodExportValue: 0,
+      income14: 0, dividends: 20000, dividends14: 20000, forestGrowth: 0, techPartners: 0, rights: 50, upkeepRatio: 1, welfareReach: 1, leakShare: 0.05, commercePower: 1, farmPower: 1, publicPower: 1, foodImportValue: 0, foodExportValue: 0,
       outsideBoom: 0, cyberHit: 0, caseAcc: 0, doneAcc: 0, graftShock: 0, interTown: 0, repute: 0, cool: {}, crisisSeq: 1, loanSeq: 1, workSeq: 1, lawCost: 0, disasterDeaths: 0, disasterInjuries: 0, leaderFalls: false, openingTreasury: 0,
     },
   };

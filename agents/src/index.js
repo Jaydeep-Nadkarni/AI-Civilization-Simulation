@@ -4,7 +4,7 @@ export { RULE_DEFAULTS } from './rules/config.js';
 export { RULES, decideByRules, newRuleState } from './rules/policy.js';
 export { ruleFounding } from './rules/founding.js';
 export { parseDecision, extractJSON } from './protocol/parse.js';
-export { buildObservation, newMemory, markSeen, remember } from './protocol/observe.js';
+export { buildObservation, fitObservation, newMemory, markSeen, remember } from './protocol/observe.js';
 export { governingPrompt, foundingPrompt, openingOf, actionReference } from './protocol/reference.js';
 export { request, costOf } from './providers/index.js';
 export { Limiter } from './providers/limiter.js';

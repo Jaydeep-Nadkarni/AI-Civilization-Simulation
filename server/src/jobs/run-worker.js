@@ -47,7 +47,7 @@ async function loop() {
     if (!runner.founded) { status('founding'); if (!(await guard(() => runner.found(abort.signal)))) return; post(true); }
     if (mode === 'running') status('running');
     while (mode !== 'paused' && !runner.sim.done && !abort.signal.aborted) {
-      const t0 = Date.now(); const asking = runner.due() && Object.values(runner.controllers).some((c) => c.kind === 'model'); if (asking) parentPort.postMessage({ t: 'thinking', day: runner.sim.day + 1, on: true });
+      const t0 = Date.now(); const asking = runner.due() && Object.values(runner.controllers).some((c) => c.kind === 'model'); if (asking) { post(true); parentPort.postMessage({ t: 'thinking', day: runner.sim.day + 1, on: true }); } // A model can take minutes, so the days so far are shown first.
       const ok = await guard(() => runner.step(abort.signal)); if (asking) parentPort.postMessage({ t: 'thinking', on: false }); if (!ok) return; sinceState += 1;
       if (mode === 'step' || (until && runner.sim.day >= until)) mode = 'paused';
       post(mode === 'paused' || asking);

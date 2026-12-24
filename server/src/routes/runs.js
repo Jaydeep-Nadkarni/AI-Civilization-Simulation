@@ -37,11 +37,11 @@ export function runRoutes({ store, manager }) {
   r.get('/:id/events', async (req, res) => { const run = await get(req.params.id); const day = manager.live.get(run.id)?.day ?? run.day; res.json(await store.events(run.id, day)); });
   r.get('/:id/view/:name', async (req, res) => { res.json(await manager.view(req.params.id, req.params.name, { town: req.query.town, building: req.query.building })); });
 
-  r.post('/:id/analysis', async (req, res) => { const run = await get(req.params.id); if (run.status !== 'finished') throw new BadInput('Decisions can be tested once the year is complete'); manager.startTests(run.id); res.status(202).json({ ok: true }); });
+  r.post('/:id/analysis', async (req, res) => { const run = await get(req.params.id); if (run.status !== 'finished') throw new BadInput('Decisions can be tested once the run is complete'); manager.startTests(run.id); res.status(202).json({ ok: true }); });
   r.get('/:id/report', async (req, res) => { res.json(await manager.report(req.params.id)); });
   r.get('/:id/periods/:kind', async (req, res) => { if (!['week', 'month', 'quarter'].includes(req.params.kind)) throw new BadInput('Unknown period'); res.json(await manager.periods(req.params.id, req.params.kind)); });
   r.get('/:id/export/:file', async (req, res) => {
-    const run = await get(req.params.id); const base = `four-towns-${run.seed}-day${run.day}`;
+    const run = await get(req.params.id); const base = `run-${run.seed}-day${run.day}`;
     if (req.params.file === 'report.json') { file(res, `${base}-report.json`, 'application/json'); return res.end(JSON.stringify(await manager.report(run.id), null, 2)); }
     if (req.params.file === 'report.csv') { file(res, `${base}-report.csv`, 'text/csv; charset=utf-8'); return res.end(`\ufeff${reportCSV(await manager.report(run.id))}`); }
     if (req.params.file === 'daily.csv') { const want = req.query.ids ? String(req.query.ids).split(',').filter((x) => PARAM_BY_ID.has(x)) : null; const h = await manager.history(run.id); file(res, `${base}-daily.csv`, 'text/csv; charset=utf-8'); return res.end(seriesCSV(h.towns, want?.length ? want : null)); }

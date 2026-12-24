@@ -12,5 +12,5 @@
     "test": "node --test \"engine/test/*.test.js\" \"agents/test/*.test.js\" \"server/test/*.test.js\"",
     "simulate": "node scripts/simulate.mjs"
   },
-  "engines": { "node": ">=20.11" }
+  "engines": { "node": "^20.19.0 || >=22.12.0" }
 }

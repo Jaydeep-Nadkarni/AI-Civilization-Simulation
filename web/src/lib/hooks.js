@@ -10,8 +10,9 @@ export const useStatus = () => { useTopic('status'); return session.status; };
 export const useShown = () => { useTopic('day'); useTopic('view'); return session.shown; };
 const SCORE = 'score';
 /** Chart rows for [{ key, town, id }], thinned to about `points` rows. `id: 'score'` is the composite score. */
-export function useSeries(lines, { from = 0, points = 130, map = null } = {}) {
-  const v = useTopic('slow'); const w = useTopic('view'); const spec = JSON.stringify(lines.map((l) => [l.key, l.town, l.id]));
+export function useSeries(lines, { from = 0, map = null } = {}) {
+  // While days stream in, charts draw every few days to stay quick; once the run rests they show every day.
+  const points = useStatus().status === 'running' ? 130 : 400; const v = useTopic('slow'); const w = useTopic('view'); const spec = JSON.stringify(lines.map((l) => [l.key, l.town, l.id]));
   return useMemo(() => { const last = session.shown; const step = Math.max(1, Math.ceil((last - from) / points)); const out = []; const cols = JSON.parse(spec).map(([key, town, id]) => [key, session.data[town], id === SCORE ? 0 : 1 + PARAM_INDEX.get(id)]); const row = (d) => { const r = { day: d }; for (const [k, data, i] of cols) if (data?.[d]) r[k] = data[d][i]; return map ? map(r) : r; }; for (let d = from; d < last; d += step) out.push(row(d)); if (last >= 0) out.push(row(last)); return out; }, [v, w, spec, from, points]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 /** Values of many parameters for one town and day. */

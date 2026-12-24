@@ -7,9 +7,9 @@ export { townRecord, townMap, townFrame, allRoads, at, B } from './record/frame.
 export { ACTIONS, ACTION_TYPES, parseAction } from './actions/schema.js';
 export { describe, availableFunds } from './actions/execute.js';
 export { TAXES, POLICIES } from './actions/levers.js';
-export { CATALOGUE, BUILDING_TYPES, CATEGORIES, STATUS, STATUS_CODES } from './world/catalogue.js';
+export { CATALOGUE, buildingText, BUILDING_TYPES, CATEGORIES, STATUS, STATUS_CODES } from './world/catalogue.js';
 export { FUNCTIONS, FUNCTION_IDS, BUDGETED } from './core/functions.js';
-export { INSTRUMENTS } from './governance/instruments.js';
+export { INSTRUMENTS, lawTitle } from './governance/instruments.js';
 export { AMENDABLE } from './governance/procedure.js';
 export { sanitiseFounding, FRANCHISE, LAWMAKING, COURT_TYPES, SECTIONS } from './governance/founding.js';
 export { SELECTION_IDS } from './governance/people.js';

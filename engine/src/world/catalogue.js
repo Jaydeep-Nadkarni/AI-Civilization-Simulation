@@ -64,3 +64,10 @@ export const BUILDING_TYPES = LIST.map((b) => b.type);
 export const CATEGORIES = ['residential', 'commercial', 'industrial', 'agriculture', 'infrastructure', 'public', 'environment'];
 export const STATUS = { PROPOSED: 'proposed', APPROVED: 'approved', BUILDING: 'under_construction', OPERATIONAL: 'operational', DAMAGED: 'damaged', ABANDONED: 'abandoned' };
 export const STATUS_CODES = ['proposed', 'approved', 'under_construction', 'operational', 'damaged', 'abandoned', 'demolished'];
+
+/** Building names in running text: "a clinic" is "1 clinic", four of them "4 clinics". */
+export function buildingText(type, n = 1) {
+  const name = CATALOGUE[type].name.toLowerCase(); if (n === 1) return name;
+  const many = /s$/.test(name) ? name : /housing$/.test(name) ? `${name} blocks` : /[^aeiou]y$/.test(name) ? `${name.slice(0, -1)}ies` : /(x|ch|sh)$/.test(name) ? `${name}es` : `${name}s`;
+  return `${n} ${many}`;
+}

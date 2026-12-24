@@ -1,6 +1,21 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "four-towns", "runtimeExecutable": "node", "runtimeArgs": ["scripts/dev.mjs"], "port": 5310 }
+    {
+      "name": "four-towns",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev.mjs"
+      ],
+      "port": 5310
+    },
+    {
+      "name": "four-towns-built",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "start"
+      ],
+      "port": 4310
+    }
   ]
 }

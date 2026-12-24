@@ -4,9 +4,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { fileURLToPath } from 'node:url';
 import { Runner, Collector, PRESETS } from '@fourtowns/agents';
 import { formatINR, reportCSV } from '@fourtowns/engine';
 
+try { process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url))); } catch { /* no .env: scripted controllers need no keys */ }
 const args = {}; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (a.startsWith('--')) args[a.slice(2)] = process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] === undefined ? true : process.argv[++i]; }
 if (args.help) { console.log('Options: --seed text  --days 365  --interval 7  --events 1  --alpha/--beta/--gamma/--delta <preset id|rules|idle>  --out folder\nPresets:', PRESETS.map((p) => p.id).join(', ')); process.exit(0); }
 const spec = (x) => { if (x === 'rules' || x === 'idle') return { kind: x }; const p = PRESETS.find((q) => q.id === x); if (!p) { console.error(`Unknown controller "${x}". Use --help to list them.`); process.exit(1); } return { kind: 'model', profile: p }; };

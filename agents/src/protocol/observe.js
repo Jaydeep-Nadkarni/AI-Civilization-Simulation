@@ -54,6 +54,15 @@ export function buildObservation(s, m, opening) {
   return JSON.parse(JSON.stringify(o, (key, x) => (Array.isArray(x) && !x.length ? undefined : x && typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length ? undefined : x)));
 }
 
+/** Shorten an observation for a provider that caps input. Extra detail goes first, headline state never, and the model is told. */
+export function fitObservation(o, maxChars) {
+  const long = () => JSON.stringify(o).length > maxChars; const cut = [];
+  while (o.requested && long()) { const k = Object.keys(o.requested).at(-1); delete o.requested[k]; cut.push(`requested ${k}`); if (!Object.keys(o.requested).length) delete o.requested; }
+  for (const k of ['earlier_actions', 'moved']) if (o[k] && long()) { delete o[k]; cut.push(k); }
+  if (o.last_decisions?.length > 2 && long()) { o.last_decisions = o.last_decisions.slice(-2); cut.push('older last_decisions'); }
+  if (cut.length) o.left_out_for_length = cut; return o;
+}
+
 /** What the model may later compare against. Called once the observation has been sent. */
 export function markSeen(s, m) {
   const seen = {}; for (const d in s.v) for (const n in s.v[d]) if (typeof s.v[d][n] === 'number') seen[`${d}.${n}`] = s.v[d][n];

@@ -2,7 +2,7 @@ import { domain } from '../define.js';
 export default domain('health', 'Healthcare', (d) => {
   d.index('index', 'Healthcare index', 'index', 55, 0, 100, 'Access, staffing, quality and outcomes.', 'access staffing quality wellness', 'health: weighted mean, partial adjustment');
   d.index('wellness', 'Population wellness', 'index', 68, 0, 100, 'General health of residents.', 'infected agri.foodSecurity water.quality env.airQuality', 'health: partial adjustment');
-  d.count('beds', 'Treatment capacity', 'patients/day', 0, 0, null, 'Patients that can be treated per day.', '', 'buildings: clinics and hospitals');
+  d.count('beds', 'Clinic capacity', 'patients/day', 0, 0, null, 'Patients that can be treated per day.', '', 'buildings: clinics and hospitals');
   d.flow('patients', 'Patients today', 'patients/day', 0, 0, null, 'People seeking care.', 'pop.total infected wellness', 'health: baseline + epidemic + injuries');
   d.rate('utilisation', 'Hospital utilisation', '%', 60, 0, null, 'Patients over effective capacity.', 'patients beds staffing', 'health');
   d.rate('access', 'Access to care', '%', 70, 0, 100, 'Share of patients treated.', 'patients beds', 'health: capacity / demand');

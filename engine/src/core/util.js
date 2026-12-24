@@ -31,3 +31,9 @@ export function formatINR(x) {
   if (a >= 1e5) return `${s}₹${(a / 1e5).toFixed(2)} lakh`;
   return `${s}₹${Math.round(a).toLocaleString('en-IN')}`;
 }
+
+/** "1 pupil", "3 pupils". */
+export const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
+/** Lower-cases the first letter, leaving initials such as GDP alone. */
+export const lowerFirst = (s) => (/^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+export const withArticle = (s) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`;

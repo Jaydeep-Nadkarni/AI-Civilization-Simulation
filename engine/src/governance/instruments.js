@@ -45,3 +45,5 @@ const LIST = [
 export const INSTRUMENTS = Object.fromEntries(LIST.map((x) => [x.id, x]));
 export const INSTRUMENT_IDS = LIST.map((x) => x.id);
 export const LAW_CATEGORIES = [...new Set(LIST.map((x) => x.category))];
+/** Default title for a law: the instrument's name, plus "Act" unless it already says what it is. */
+export const lawTitle = (id, suffix = 'Act') => (/(act|code|rule|rules|reform|law|control|schedule)$/i.test(INSTRUMENTS[id].name) ? INSTRUMENTS[id].name : `${INSTRUMENTS[id].name} ${suffix}`);

@@ -1,4 +1,4 @@
-import { CATALOGUE, TAXES, POLICIES } from '@fourtowns/engine';
+import { CATALOGUE, lawTitle, TAXES, POLICIES } from '@fourtowns/engine';
 import { PERSONAS } from '../mock/personas.js';
 import { ProviderError } from './errors.js';
 
@@ -32,7 +32,7 @@ function play(P, o) {
   if (started < 2 && agenda < P.agenda.length) { const next = P.agenda[agenda]; if (coming(next) || build(next, `Next in our programme: ${CATALOGUE[next].name.toLowerCase()}`, agenda < 2 ? { metric: 'econ.gdpReal', direction: 'up', days: 90 } : null)) agenda += 1; }
   let moves = 0; for (const [id, target] of Object.entries(P.levers)) { if (moves >= 2) break; if (lv[id] === target || (o.pending ?? []).some((q) => q.startsWith(TAXES[id.slice(4)]?.name ?? POLICIES[id]?.name ?? '~'))) continue; if (notes[id]) continue; if (id.startsWith('tax_')) act('adjust_tax', { tax: id.slice(4), rate: target }, P.voice); else act('set_policy', { policy: id, value: target }, P.voice); moves += 1; }
   let b = 0; for (const [fn, per] of Object.entries(P.budgets)) { if (b >= 2) break; if ((ch.budgets?.[fn] ?? 0) >= per || (o.pending ?? []).some((q) => q.toLowerCase().startsWith(fn))) continue; act('set_budget', { function: fn, per_day: per }, P.voice); b += 1; }
-  if (law < P.laws.length && day - lastLaw >= 14 && day > 2) { const id = P.laws[law]; act('propose_law', { instrument: id, name: `${id.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())} Act`, strength: 0.65 }, P.voice); law += 1; lastLaw = day; }
+  if (law < P.laws.length && day - lastLaw >= 14 && day > 2) { const id = P.laws[law]; act('propose_law', { instrument: id, name: lawTitle(id), strength: 0.65 }, P.voice); law += 1; lastLaw = day; }
   if (x('fin', 'structuralBalance') < -110000) { const now = lv.tax_consumption ?? 9; if (now < 13) act('adjust_tax', { tax: 'consumption', rate: now + 2 }, 'The running deficit is too large'); why.push('the budget is in deficit'); }
   if (x('fin', 'treasury') < 6000000 && x('fin', 'debt') < 1000000) act('borrow', { amount: 6000000, term_days: 365 }, 'Cover the shortfall');
   if (o.other_towns && day % 28 === 0) for (const type of P.treaties.slice(0, 1 + (day > 100))) { const to = o.other_towns.public.find((q) => q.relations >= 42 && !(o.other_towns.treaties ?? []).some((r) => r.includes(` ${type} with ${q.id} `)) && !(o.other_towns.awaiting_reply ?? []).includes(`${type} to ${q.id}`)); if (to) act('propose_treaty', { to: to.id, treaty: type, days: 240, message: 'We believe both towns gain.' }, 'Widen our options'); }

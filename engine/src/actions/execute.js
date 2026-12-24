@@ -1,8 +1,8 @@
-import { clamp, round, sum } from '../core/util.js';
+import { clamp, count, formatINR, lowerFirst, round, sum, withArticle } from '../core/util.js';
 import { transfer, toINR } from '../core/ledger.js';
 import { getParam } from '../registry/index.js';
 import { FUNCTION_BY_ID, FUNCTIONS } from '../core/functions.js';
-import { CATALOGUE, STATUS } from '../world/catalogue.js';
+import { buildingText, CATALOGUE, STATUS } from '../world/catalogue.js';
 import { addBuilding, removeBuilding, setStatus } from '../world/buildings.js';
 import { findSite, findRoadExtension } from '../world/siting.js';
 import { quote } from '../systems/construction.js';
@@ -162,7 +162,7 @@ const H = {
     const p1 = transfer(t.ledger, 'treasury', 'external', cost * 0.6, 'opportunity', e.id, 'research'); const p2 = transfer(t.ledger, 'treasury', 'firms', cost * 0.4, 'opportunity', e.id, 'research'); t.s.firmRevenue += p2;
     const scale = 0.6 + 0.6 * e.severity; const effects = Object.fromEntries(Object.entries(offer.effects).map(([k, x]) => [k, x * scale]));
     t.opportunities.push({ event: e.id, type: e.type, name: e.name, taken: day, start: day + offer.delay, until: day + offer.delay + offer.lasts, effects, cost: p1 + p2, decision: a.decision });
-    return ok({ cost: p1 + p2, effective: day + offer.delay });
+    return ok({ cost: p1 + p2, effective: day + offer.delay, name: e.name });
   },
   emergency_response(c, a) {
     const { t } = c; const x = t.crises.find((y) => y.id === a.crisis_id); if (!x) return no('not_found', `No current crisis ${a.crisis_id}`);
@@ -221,14 +221,14 @@ const H = {
     if (a.treaty === 'resource') { if (!a.kg_per_day || !a.price_per_kg) return no('invalid_field', 'A resource contract needs kg_per_day and price_per_kg'); const seller = a.seller ? partyId(sim, a.seller) : t.id; if (![t.id, r.id].includes(seller)) return no('invalid_field', 'seller must be one of the two towns'); Object.assign(terms, { kg_per_day: a.kg_per_day, price_per_kg: a.price_per_kg, seller }); }
     if (a.treaty === 'investment') { if (!a.amount || a.rate_pct === undefined) return no('invalid_field', 'An investment agreement needs amount and rate_pct'); const investor = a.investor ? partyId(sim, a.investor) : t.id; if (![t.id, r.id].includes(investor)) return no('invalid_field', 'investor must be one of the two towns'); if (investor === t.id) { const x = afford(t, a.amount); if (x) return x; } Object.assign(terms, { amount: a.amount, rate_pct: a.rate_pct, investor }); }
     if (a.treaty === 'defence' && !t.gov.constitution.military.allowed) return no('constitution', 'A defence pact needs armed forces');
-    const p = Dip.propose(sim, t.id, r.id, a.treaty, terms, a.message ?? '', day, a.decision); return ok({ ref: p.id });
+    const p = Dip.propose(sim, t.id, r.id, a.treaty, terms, a.message ?? '', day, a.decision); return ok({ ref: p.id, other: sim.towns[r.id].name });
   },
   respond_proposal(c, a) {
     const { sim, t, day } = c; const p = sim.diplomacy.proposals.find((x) => x.id === a.proposal_id && x.to === t.id && x.status === 'open');
     if (!p) return no('not_found', `No open proposal ${a.proposal_id} addressed to you`);
     if (a.accept && p.type === 'investment' && p.terms.investor === t.id) { const r = afford(t, p.terms.amount); if (r) return r; }
     if (a.accept && p.type === 'defence' && !t.gov.constitution.military.allowed) return no('constitution', 'A defence pact needs armed forces');
-    Dip.respond(sim, t.id, p.id, a.accept, day, a.decision); return ok({ ref: p.id });
+    Dip.respond(sim, t.id, p.id, a.accept, day, a.decision); return ok({ ref: p.id, treaty: p.type, other: sim.towns[p.from].name });
   },
   end_treaty(c, a) { const { sim, t, day } = c; const x = sim.diplomacy.treaties.find((q) => q.id === a.treaty_id && q.status === 'active' && (q.a === t.id || q.b === t.id)); if (!x) return no('not_found', `No active treaty ${a.treaty_id}`); if (x.type === 'investment' && x.terms.investor !== t.id) return no('authority', 'A borrower cannot cancel a loan'); Dip.endTreaty(sim, x, day, 'withdrawn', t.id); return ok(); },
   send_aid(c, a) { const { sim, t, day } = c; const r = partner(c, a.to); if (r.status) return r; const x = afford(t, a.amount); if (x) return x; return ok({ cost: Dip.sendAid(sim, t.id, r.id, a.amount, day) }); },
@@ -267,24 +267,51 @@ export function executeDecision(c, decision, { maxActions = 12 } = {}) {
   return results;
 }
 
-/** One plain sentence for an action, used by the timeline and the inspector. */
+const STAFF = { admin: ['administrator'], police: ['police officer'], military: ['soldier'], emergency: ['emergency responder'], teachers: ['teacher'], doctors: ['doctor'], nurses: ['nurse'], engineers: ['engineer'], scientists: ['scientist'] };
+const treatyText = (id) => withArticle(Dip.TREATIES[id].name.toLowerCase());
+
+/** One plain sentence for an action, used by the timeline, the inspector and the report. */
 export function describe(r) {
-  const p = r.params ?? {}; const money = (x) => inr(x);
+  const p = r.params ?? {}; const money = (n) => formatINR(n); const who = r.other ?? p.to ?? p.on ?? p.with;
   switch (r.type) {
-    case 'adjust_tax': return `${TAXES[p.tax].name} to ${p.rate}% proposed`;
+    case 'adjust_tax': return `Proposed ${TAXES[p.tax].name.toLowerCase()} of ${p.rate}%`;
     case 'set_budget': return `${FUNCTION_BY_ID[p.function].name} budget set to ${money(p.per_day)} a day`;
-    case 'allocate_budget': return `${money(p.amount)} allocated to ${FUNCTION_BY_ID[p.function].name.toLowerCase()}`;
+    case 'allocate_budget': return `Gave ${FUNCTION_BY_ID[p.function].name.toLowerCase()} ${money(p.amount)} extra`;
     case 'borrow': return `Borrowed ${money(p.amount)} for ${p.term_days} days`;
     case 'repay_debt': return `Repaid ${money(r.cost ?? p.amount)} of debt`;
     case 'set_policy': return `${POLICIES[p.policy].name} set to ${p.value.toLocaleString('en-IN')}`;
-    case 'build': return `Ordered ${p.count > 1 ? `${p.count} x ` : ''}${CATALOGUE[p.building].name.toLowerCase()}`;
+    case 'build': return `Ordered ${p.count > 1 ? buildingText(p.building, p.count) : /s$|housing$/.test(buildingText(p.building)) ? buildingText(p.building) : withArticle(buildingText(p.building))}`;
     case 'build_road': return `Ordered ${p.tiles * 20} m of road`;
-    case 'repair': return `Ordered repairs to ${r.buildings?.length ?? 0} buildings`;
-    case 'set_staffing': return `Target of ${p.count} ${p.job}`;
-    case 'propose_law': return `Bill proposed: ${p.name}`;
-    case 'amend_constitution': return `Amendment proposed: ${p.title}`;
-    case 'emergency_response': return `${money(p.amount)} of emergency relief`;
-    case 'pursue_opportunity': return 'Took up an outside opportunity';
-    default: { const extra = p.name ?? p.title ?? p.department ?? p.position ?? p.court ?? p.to ?? p.on ?? ''; return `${r.type.replace(/_/g, ' ').replace(/^./, (x) => x.toUpperCase())}${extra ? `: ${extra}` : ''}`; }
+    case 'repair': return `Ordered repairs to ${count(r.buildings?.length ?? 0, 'building')}`;
+    case 'demolish': return 'Ordered a demolition';
+    case 'cancel_project': return 'Cancelled a building project';
+    case 'set_staffing': return `Staff target set to ${count(p.count, ...STAFF[p.job])}`;
+    case 'set_public_wage': return `Public pay set to ${Math.round(p.multiplier * 100)}% of standard`;
+    case 'start_training': return `Opened ${count(p.places, 'training place')}`;
+    case 'pursue_opportunity': return r.name ? `Took up an opportunity: ${lowerFirst(r.name)}` : 'Took up an outside opportunity';
+    case 'emergency_response': return `Sent ${money(p.amount)} of emergency relief`;
+    case 'declare_emergency': return `Declared an emergency for ${count(p.days, 'day')}`;
+    case 'end_emergency': return 'Ended the emergency';
+    case 'propose_law': return `Proposed a law: ${p.name}`;
+    case 'amend_law': return 'Proposed a change to a law';
+    case 'repeal_law': return 'Proposed repealing a law';
+    case 'amend_constitution': return `Proposed an amendment: ${p.title}`;
+    case 'create_department': return `Created a department: ${p.name}`;
+    case 'modify_department': return `Reorganised ${p.department}`;
+    case 'merge_departments': return `Merged ${p.from} into ${p.into}`;
+    case 'dissolve_department': return `Dissolved ${p.department}`;
+    case 'create_position': return `Created an office: ${p.title}`;
+    case 'abolish_position': return `Abolished an office: ${p.position}`;
+    case 'replace_official': return `Replaced the ${p.position}`;
+    case 'create_court': return `Created a court: ${p.name}`;
+    case 'set_judges': return p.judges ? `${p.court} set to ${count(p.judges, 'judge')}` : `Closed ${p.court}`;
+    case 'propose_treaty': return `Offered ${who} ${treatyText(p.treaty)}`;
+    case 'respond_proposal': return `${p.accept ? 'Accepted' : 'Declined'} ${r.treaty ? `${treatyText(r.treaty)} with ${who}` : 'a proposal'}`;
+    case 'end_treaty': return 'Left a treaty early';
+    case 'send_aid': return `Sent ${money(r.cost ?? p.amount)} of aid to ${who}`;
+    case 'impose_sanction': return `Imposed sanctions on ${who}`;
+    case 'lift_sanction': return `Lifted sanctions on ${who}`;
+    case 'raise_dispute': return `Raised a dispute with ${who}`;
+    default: return r.type.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   }
 }

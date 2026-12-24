@@ -1,4 +1,4 @@
-import { CATALOGUE } from '@fourtowns/engine';
+import { CATALOGUE, lawTitle } from '@fourtowns/engine';
 import { RULE_DEFAULTS } from './config.js';
 
 // The baseline controller: ordered rules over the same snapshot the models are briefed from.
@@ -90,7 +90,7 @@ export const RULES = [
   R('poverty', 45, (v) => v.social.povertyRate > 16 && `Poverty ${n(v.social.povertyRate, 1)}%`, (p) => { const b = lever(p.s, 'social.welfareBenefit'); if (b < 95) p.policy('welfare_benefit', b + 15, 'Raise the poorest incomes'); }),
   R('inflation', 25, (v, k, s) => v.econ.inflation > 7.5 && (lever(s, 'fin.creditRate') < 15 || lever(s, 'fin.importTariff') > 3) && `Inflation ${n(v.econ.inflation, 1)}%`, (p) => { if (lever(p.s, 'fin.creditRate') < 15) p.policy('credit_rate', Math.min(15, lever(p.s, 'fin.creditRate') + 1.5), 'Cool demand'); if (lever(p.s, 'fin.importTariff') > 3) p.add('adjust_tax', { tax: 'import_tariff', rate: 3 }, 'Cheaper imports'); }),
   R('slack', 40, (v, k, s) => v.econ.inflation < 4 && lever(s, 'fin.creditRate') > 7.5 && `Inflation ${n(v.econ.inflation, 1)}%`, (p) => { p.policy('credit_rate', lever(p.s, 'fin.creditRate') - 1, 'Support investment while prices are calm'); }),
-  R('legislative_programme', 0, (v, k, s, st) => { if (s.day < 3 || s.day - (st.lawDay ?? -99) < k.lawEveryDays || s.daysLeft < 30) return false; const next = k.laws.find((id) => !s.government.laws.some((l) => l.instrument === id) && !s.government.bills.some((b) => b.instrument === id) && !(st.lawsTried ?? []).includes(id)); return next && { why: `Next in the programme: ${next.replace(/_/g, ' ')}`, next }; }, (p, m, st) => { st.lawDay = p.s.day; st.lawsTried = [...(st.lawsTried ?? []), m.next]; p.add('propose_law', { instrument: m.next, name: `${m.next.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())} Ordinance`, strength: 0.6 }, 'Standing legislative programme'); }),
+  R('legislative_programme', 0, (v, k, s, st) => { if (s.day < 3 || s.day - (st.lawDay ?? -99) < k.lawEveryDays || s.daysLeft < 30) return false; const next = k.laws.find((id) => !s.government.laws.some((l) => l.instrument === id) && !s.government.bills.some((b) => b.instrument === id) && !(st.lawsTried ?? []).includes(id)); return next && { why: `Next in the programme: ${next.replace(/_/g, ' ')}`, next }; }, (p, m, st) => { st.lawDay = p.s.day; st.lawsTried = [...(st.lawsTried ?? []), m.next]; p.add('propose_law', { instrument: m.next, name: lawTitle(m.next, 'Ordinance'), strength: 0.6 }, 'Standing legislative programme'); }),
 ];
 
 export const newRuleState = () => ({ last: {}, lawsTried: [] });

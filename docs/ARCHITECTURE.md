@@ -74,6 +74,10 @@ few days. Any day can be rebuilt from the nearest checkpoint by replaying record
   machine-readable code and are shown to the model next time.
 - **Failures are never papered over.** Timeout, HTTP error or unparsable output means *existing
   policies stay in force*, and the day is recorded as a fallback. No substitute decision is made.
+- **Requests fit the provider.** Profiles carry per-minute and per-day limits. A shared limiter spaces
+  requests, the observation is shortened when a request would exceed a minute's allowance (it then
+  says what was left out), and a request refused as too large is sent once more, shorter. When a daily
+  quota runs out the run pauses, or continues on existing policies if you chose that.
 
 Adapters: OpenAI-compatible chat completions (Groq, OpenRouter, Mistral, Together, OpenAI, Ollama,
 vLLM), Gemini, and Anthropic. Keys come from environment variables only; run configurations store

@@ -5,6 +5,8 @@ import { clamp, safeDiv, saturate } from '../core/util.js';
 import { transfer } from '../core/ledger.js';
 
 const VALUE_ADDED = 0.4;
+/** Share of crews that private builders can always hire. They pay wages too, so the state cannot employ every builder. */
+export const PRIVATE_CREWS = 0.35;
 
 /** Price of building something today, before corruption and overruns. */
 export const quote = (v, cost, mods) => cost * (1 + v.infra.materialShare * (v.infra.materialsIndex / 100 - 1) + (1 - v.infra.materialShare) * (v.labour.wageIndex / 100 - 1)) * (1 + (mods?.['construction.cost'] ?? 0));
@@ -65,17 +67,22 @@ export function stepConstruction(c) {
   }
   t.works = t.works.filter((w) => !w.done);
 
-  active.sort((a, b) => (b.priority ?? 1) - (a.priority ?? 1) || a.id - b.id);
+  const bestCrew = (b) => { const def = CATALOGUE[b.type]; return Math.max(1, Math.ceil((def.labourDays / def.days) * 1.15)); };
+  const ready = (b) => b.status === STATUS.BUILDING || day - b.orderedDay >= mobilise;
+  let held = Math.min(Math.round(crew * PRIVATE_CREWS), active.reduce((s, b) => s + (b.owner !== 'public' && ready(b) ? bestCrew(b) : 0), 0));
+  // Public work first, by priority; private work then takes the held crews and any left over.
+  active.sort((a, b) => (b.owner === 'public') - (a.owner === 'public') || (b.priority ?? 1) - (a.priority ?? 1) || a.id - b.id);
   let late = 0; let lateN = 0;
   for (const b of active) {
     const def = CATALOGUE[b.type];
     if (b.status === STATUS.APPROVED) {
-      if (day - b.orderedDay < mobilise) continue;
+      if (!ready(b)) continue;
       b.startedDay = day; setStatus(t, b, STATUS.BUILDING, day);
     }
-    const best = Math.max(1, Math.ceil((def.labourDays / def.days) * 1.15));
+    const best = bestCrew(b);
     demand += best;
-    const n = Math.min(crew, best); crew -= n; deployed += n; b.crew = n;
+    if (b.owner !== 'public') held = 0;
+    const n = Math.min(crew - held, best); crew -= n; deployed += n; b.crew = n;
     if (n === 0) { late += 100; lateN += 1; continue; }
     const dp = Math.min(1 - b.progress, (n * speed) / def.labourDays, 1.15 / def.days);
     const value = quote(v, b.cost, t.mod) * dp;

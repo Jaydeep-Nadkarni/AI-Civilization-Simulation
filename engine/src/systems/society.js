@@ -24,11 +24,13 @@ export function incomeDistribution(v, t) {
   if (l.officials > 0) groups.push({ n: l.officials * spread, inc: (1500 * (l.wageIndex / 100) * netTax) / spread + extra });
   const support = (v.social.welfareBenefit * t.s.welfareReach + 78 * (v.econ.cpi / 100)) / 1.0;
   if (l.unemployed > 0) groups.push({ n: l.unemployed * spread * 0.9, inc: support / spread * 1.25 + extra + 46 * (v.econ.cpi / 100) });
-  // Owners of firms, a fixed 7% of residents, receive most distributed profit.
+  // Owners of firms, a fixed 7% of residents, receive most distributed profit. Two weeks are averaged:
+  // one large invoice paid today does not make a town unequal today.
+  const owned = t.s.dividends14 ?? t.s.dividends;
   const owners = N * 0.07;
   const scale = (N - owners) / Math.max(1, groups.reduce((s, g) => s + g.n, 0));
-  for (const g of groups) { g.n *= scale; g.inc += (t.s.dividends * 0.25) / N; }
-  groups.push({ n: owners, inc: avg * 0.55 + (t.s.dividends * 0.75) / Math.max(1, owners) });
+  for (const g of groups) { g.n *= scale; g.inc += (owned * 0.25) / N; }
+  groups.push({ n: owners, inc: avg * 0.55 + (owned * 0.75) / Math.max(1, owners) });
 
   const sd = v.social.incomeDispersion;
   for (const g of groups) g.mu = Math.log(Math.max(1, g.inc)) - (sd * sd) / 2;

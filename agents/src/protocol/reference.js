@@ -38,7 +38,7 @@ Finish with the best composite score. Score = weighted mean of 15 indicators, ea
 HOW IT WORKS
 - You are consulted every ${interval === 1 ? 'day' : `${interval} days`}${interval === 1 ? '' : ' and when a world event starts'}. Doing nothing is allowed and often right: policies, budgets and projects carry on.
 - Effects are delayed. Buildings take the days listed, cost money as work is done, then need staff, power, water and upkeep every day.
-- Building crews are limited to about 60 people, who put in place roughly INR 1.5L of work a day between them. Extra projects wait, highest priority first.
+- Building crews are limited to about 60 people, who put in place roughly INR 1.5L of work a day between them. Private builders can hire up to a third of them. Extra projects wait, highest priority first.
 - Clinics, schools and similar buildings add nothing without their staff: raise staffing targets before they open. Skilled people are scarce; training takes about 120 days.
 - Weather, disease, prices and other shocks hit all towns at the same time. Damaged public buildings stay out of service until you order repair.
 - Output needs workers, power, water, materials, freight capacity and customers. The shortest one limits it.

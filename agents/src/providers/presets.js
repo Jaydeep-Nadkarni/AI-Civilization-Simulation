@@ -1,14 +1,13 @@
 // Ready-made model profiles. Prices are USD per million tokens and only feed the cost estimate;
 // edit config/models.json to change a profile or add one. `keyEnv` names an environment variable:
 // the key itself is never written to a file, a database, a log or the browser.
-const GROQ = { kind: 'openai', provider: 'Groq', endpoint: 'https://api.groq.com/openai/v1', keyEnv: 'GROQ_API_KEY', maxTokensField: 'max_completion_tokens', limits: { rpm: 10, tpm: 8000 } };
+const GROQ = { kind: 'openai', provider: 'Groq', endpoint: 'https://api.groq.com/openai/v1', keyEnv: 'GROQ_API_KEY', maxTokensField: 'max_completion_tokens', limits: { rpm: 10, tpm: 8000, rpd: 100, tpd: 200000 } };
 const base = { temperature: 0.4, maxOutputTokens: 3000, timeoutMs: 90000, retries: 3, repairAttempts: 1 };
 
 export const PRESETS = [
   { id: 'groq-gpt-oss-120b', label: 'GPT-OSS 120B (Groq)', ...base, ...GROQ, model: 'openai/gpt-oss-120b', extraBody: { reasoning_effort: 'low', include_reasoning: false }, price: { input: 0.33, output: 0.71, cached: 0.165 } },
-  { id: 'groq-qwen3.8-27b', label: 'Qwen 3.8 27B (Groq, preview)', ...base, ...GROQ, model: 'qwen/qwen3.8-27b', extraBody: { reasoning_effort: 'low', reasoning_format: 'hidden' }, price: { input: 0.8, output: 4 } },
+  { id: 'groq-qwen3.8-27b', label: 'Qwen 3.8 27B (Groq, preview)', ...base, ...GROQ, model: 'qwen/qwen3.8-27b', limits: { ...GROQ.limits, itpm: 7000, otpm: 1000 }, maxOutputTokens: 1000, extraBody: { reasoning_effort: 'none' }, price: { input: 0.8, output: 4 } }, // Free keys get 1,000 output tokens a minute, too few for hidden reasoning.
   { id: 'groq-gpt-oss-20b', label: 'GPT-OSS 20B (Groq)', ...base, ...GROQ, model: 'openai/gpt-oss-20b', extraBody: { reasoning_effort: 'low', include_reasoning: false }, price: { input: 0.17, output: 0.36, cached: 0.085 } },
-  { id: 'groq-llama-3.3-70b', label: 'Llama 3.3 70B (Groq)', ...base, ...GROQ, model: 'llama-3.3-70b-versatile', price: null },
   { id: 'claude-opus-5.6', label: 'Claude Opus 5.6 (Anthropic)', ...base, kind: 'anthropic', provider: 'Anthropic', endpoint: null, keyEnv: 'ANTHROPIC_API_KEY', model: 'claude-opus-5-6', temperature: null, effort: 'medium', maxOutputTokens: 16000, timeoutMs: 240000, price: { input: 4, output: 20, cached: 0.2, cacheWrite: 5 } },
   { id: 'openrouter', label: 'OpenRouter (set the model)', ...base, kind: 'openai', provider: 'OpenRouter', endpoint: 'https://openrouter.ai/api/v1', keyEnv: 'OPENROUTER_API_KEY', model: '', price: null },
   { id: 'gemini', label: 'Gemini (set the model)', ...base, kind: 'gemini', provider: 'Google', endpoint: 'https://generativelanguage.googleapis.com/v1beta', keyEnv: 'GEMINI_API_KEY', model: '', maxOutputTokens: 8000, price: null },

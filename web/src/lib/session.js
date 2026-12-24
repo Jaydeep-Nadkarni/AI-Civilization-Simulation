@@ -19,9 +19,17 @@ class Session {
     if (this.id === id && !this.error) return; this.close(); this.clear(); this.id = id; this.ctl = new AbortController(); const { signal } = this.ctl; this.bump('run'); const early = []; this.early = early;
     try {
       const run = await api(`/runs/${id}`, { signal }); if (this.id !== id) return; this.#adopt(run); this.#stream(id);
-      if (run.day >= 0 && run.towns.length) { const [, roads, decisions, log] = await Promise.all([this.#pull(0), api(`/runs/${id}/roads`, { signal }), api(`/runs/${id}/decisions`, { signal }), api(`/runs/${id}/log?limit=20000`, { signal })]); if (this.id !== id) return; this.roads = roads; this.decisions = decisions; this.log = log; if (this.day >= 0) await this.need(this.day); }
+      if (run.day >= 0 && run.towns.length) { const [, roads, decisions, log] = await Promise.all([this.#pull(0), api(`/runs/${id}/roads`, { signal }), api(`/runs/${id}/decisions`, { signal }), api(`/runs/${id}/log?limit=20000`, { signal })]); if (this.id !== id) return; this.roads = roads; this.decisions = decisions; this.log = log; if (this.day >= 0) await this.need(this.day); this.#past(); }
       this.loaded = true; this.early = null; for (const [k, d] of early) this.#event(k, d); for (const k of Object.keys(TOPICS)) this.bump(k);
     } catch (e) { if (e.name === 'AbortError' || this.id !== id) return; this.error = e.message; this.bump('run'); }
+  }
+  /** What the bell would have collected, had this page been open all along. Already seen, so nothing pops up. */
+  #past() {
+    const old = (n) => ({ text: '', seen: true, ...n }); const list = [];
+    for (const l of this.log) if (l.category === 'crisis' && l.tone < 0) list.push(old({ title: `${this.names[l.town]}: ${l.text}`, tone: 'warn', day: l.day }));
+    for (const d of this.decisions) if (d.status === 'fallback') list.push(old({ title: `${this.names[d.town]}: no usable decision`, text: `${d.message ?? d.error}. Existing policy stays in force.`, tone: 'warn', day: d.day }));
+    if (this.status.status === 'finished') list.push(old({ title: 'The run is complete', tone: 'good', day: this.day }));
+    this.notices = [...this.notices, ...list.sort((a, b) => b.day - a.day).map((n, i) => ({ id: `past-${i}`, ...n }))].slice(0, 60);
   }
   close() { this.ctl?.abort(); this.source?.close(); this.source = null; }
   #adopt(run) { this.run = run; for (const t of run.towns) { this.names[t.town] = t.name; this.controllers[t.town] = t.controller; if (t.map) this.maps[t.town] = t.map; } this.status = { status: run.status, day: run.day, speed: run.speed, thinking: run.thinking, reason: run.reason }; this.analysis = run.analysis; this.bump('run'); this.bump('status'); }
@@ -44,7 +52,7 @@ class Session {
     else if (kind === 'days') this.#days(d);
     else if (kind === 'decision') { if (!this.decisions.some((x) => x.id === d.id)) { this.decisions.push({ ...d, forecastResults: [], effect: null }); this.bump('decisions'); if (d.status === 'fallback') this.notify(`${this.names[d.town]}: no usable decision`, `${d.message ?? d.error}. Existing policy stays in force.`, 'warn', d.day); } }
     else if (kind === 'forecast') { const x = this.decisions.find((q) => q.id === d.decision); if (x) { x.forecastResults.push(d.result); this.bump('decisions'); } }
-    else if (kind === 'finished') { this.notify('The year is complete', `${d.ranking[0].name} finishes first with ${d.ranking[0].score}.`, 'good'); this.refresh(); }
+    else if (kind === 'finished') { this.notify('The run is complete', `${d.ranking[0].name} finishes first with ${d.ranking[0].score}.`, 'good'); this.refresh(); }
   }
   #days({ days, day, frames }) {
     for (const d of days) {

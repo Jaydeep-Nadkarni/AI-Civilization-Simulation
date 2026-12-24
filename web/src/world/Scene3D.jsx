@@ -19,14 +19,15 @@ class Stage {
   }
   light(day, layer) {
     if (layer) { this.hemi.intensity = 2.4; this.hemi.color.set('#ffffff'); this.sun.intensity = 1.4; this.sun.color.set('#ffffff'); this.sun.position.set(20, 50, 28); this.scene.background.copy(PLAIN); return; }
-    const sky = this.model.v?.sun ?? 0.8; const clear = 0.55 + 0.45 * Math.min(1, sky); const dusk = Math.max(0, 1 - Math.abs(day - 0.45) / 0.35); this.hemi.color.set('#dfeaf2'); this.hemi.intensity = 0.35 + 1.15 * day * clear; this.sun.intensity = 0.3 + 2.1 * day * clear; this.sun.color.copy(MOON).lerp(SUN_DAY, Math.min(1, day * 1.6)).lerp(DUSK, dusk * 0.5); const a = 0.7 + (clock.cycle ? (clock.light / 48) * 2.2 : 0.5); this.sun.position.set(Math.cos(a) * 46, 24 + 30 * day, Math.sin(a) * 40); this.scene.background.copy(NIGHT_SKY).lerp(DAY_SKY, day * clear).lerp(DUSK, dusk * 0.25);
+    const sky = this.model.v?.sun ?? 0.8; const clear = 0.55 + 0.45 * Math.min(1, sky); const dusk = Math.max(0, 1 - Math.abs(day - 0.45) / 0.35); this.hemi.color.set('#dfeaf2'); this.hemi.intensity = 0.6 + 0.9 * day * clear; this.sun.intensity = 0.5 + 1.9 * day * clear; this.sun.color.copy(MOON).lerp(SUN_DAY, Math.min(1, day * 1.6)).lerp(DUSK, dusk * 0.5); const a = 0.7 + (clock.cycle ? (clock.light / 48) * 2.2 : 0.5); this.sun.position.set(Math.cos(a) * 46, 24 + 30 * day, Math.sin(a) * 40); this.scene.background.copy(NIGHT_SKY).lerp(DAY_SKY, day * clear).lerp(DUSK, dusk * 0.25);
   }
   dispose() { this.model.dispose(); this.sun.shadow?.map?.dispose(); }
 }
 
 function Director({ views, options, selected, stagesRef, tier }) {
   const towns = views.map((v) => v.town); const days = useRef(null); days.current = views.map((v) => v.day ?? null);
-  const { gl, size, invalidate } = useThree(); const cam = useMemo(() => new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400), []);
+  // Lights come up while the simulation is paused, so a town can be inspected at any time.
+  const glow = useRef(1); const { gl, size, invalidate } = useThree(); const cam = useMemo(() => new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400), []);
   const key = towns.join(); const stages = useMemo(() => towns.map((t) => new Stage(t, tier.shadows)), [key, tier.shadows]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { stagesRef.current = { stages, cam }; invalidate(); return () => { for (const s of stages) s.dispose(); }; }, [stages, cam, stagesRef, invalidate]);
   useEffect(() => { const wake = () => invalidate(); const off = ['day', 'view', 'status', 'run'].map((t) => session.listen(t, wake)); off.push(onCamera(wake)); return () => off.forEach((f) => f()); }, [invalidate]);
@@ -34,7 +35,7 @@ function Director({ views, options, selected, stagesRef, tier }) {
   useEffect(() => { invalidate(); }, [options, size, views, invalidate]);
   useEffect(() => { gl.shadowMap.enabled = tier.shadows; gl.shadowMap.type = THREE.PCFShadowMap; }, [gl, tier.shadows]);
   useFrame((_, delta) => {
-    const dt = tick(delta); const day = options.layer ? 1 : daylight(); setNight(1 - day); const panes = layout(stages.length, size.width, size.height); gl.setScissorTest(true); gl.info.autoReset = false; gl.info.reset();
+    const dt = tick(delta); const want = clock.moving && !options.layer ? daylight() : 1; const gap = want - glow.current; if (clock.moving) glow.current = Math.abs(gap) < 0.03 ? want : glow.current + gap * Math.min(1, delta * 4); else { glow.current += gap * Math.min(1, delta * 4); if (Math.abs(gap) > 0.01) invalidate(); } const day = glow.current; setNight(1 - day); const panes = layout(stages.length, size.width, size.height); gl.setScissorTest(true); gl.info.autoReset = false; gl.info.reset();
     stages.forEach((s, i) => {
       const p = panes[i]; const shown = days.current[i] ?? session.shown; const frame = session.frame(s.town, shown); if (frame) { const c = frame.crises ?? []; s.model.fire = c.some((x) => (x.kind ?? x) === 'building_fire'); s.model.sync(shown, frame, options); } s.model.animate(dt); s.light(day, options.layer);
       const z = camera.zoom * p.scale; cam.left = -p.w / 2 / z; cam.right = p.w / 2 / z; cam.top = p.h / 2 / z; cam.bottom = -p.h / 2 / z; const sp = Math.sin(camera.polar); cam.position.set(camera.x + 120 * sp * Math.sin(camera.azimuth), 120 * Math.cos(camera.polar), camera.z + 120 * sp * Math.cos(camera.azimuth)); cam.lookAt(camera.x, 0, camera.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld();

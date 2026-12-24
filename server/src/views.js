@@ -9,7 +9,7 @@ export const VIEWS = {
   government(state, { town }) {
     const t = live(state, town); const g = t.gov; const v = t.v; const c = g.constitution;
     return {
-      town, day: state.day, name: g.name, founded: g.founded, constitution: c, history: g.history, positions: g.positions, departments: g.departments.map((d) => ({ ...d, head: g.positions.find((p) => p.id === d.headPosition) ?? null, spending: d.functions.reduce((a, f) => a + (t.spend[f] ?? 0), 0), delivery: d.functions.length ? d.functions.reduce((a, f) => a + (t.impl[f] ?? 0), 0) / d.functions.length : 0 })), courts: g.courts, legislature: g.legislature, laws: g.laws, bills: g.bills.slice(-60), elections: g.elections, cases: g.cases.slice(-40), leaders: g.leaders, emergency: g.emergency, nextElectionDay: g.nextElectionDay, stats: g.stats, staff: t.staff,
+      town, day: state.day, name: g.name, founded: g.founded, constitution: c, history: g.history, positions: g.positions, departments: g.departments.map((d) => ({ ...d, head: g.positions.find((p) => p.id === d.headPosition) ?? null, spending: d.functions.reduce((a, f) => a + (t.ledger.byFunction[f] ?? 0) / 100, 0), delivery: d.functions.length ? d.functions.reduce((a, f) => a + (t.impl[f] ?? 0), 0) / d.functions.length : 0 })), courts: g.courts, legislature: g.legislature, laws: g.laws, bills: g.bills.slice(-60), elections: g.elections, cases: g.cases.slice(-40), leaders: g.leaders, emergency: g.emergency, nextElectionDay: g.nextElectionDay, stats: g.stats, staff: t.staff,
       staffing: { admin: v.labour.adminStaff ?? null, police: v.labour.police, military: v.labour.military, emergency: v.labour.emergency ?? null },
     };
   },
