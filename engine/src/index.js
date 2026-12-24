@@ -17,3 +17,6 @@ export { TREATIES } from './governance/diplomacy.js';
 export { EVENTS } from './events/catalogue.js';
 export { dateOf, isMonthEnd, isQuarterEnd, isWeekEnd, nextMonthStart, MONTHS, YEAR_DAYS } from './core/calendar.js';
 export { formatINR } from './core/util.js';
+export { buildReport, reportCSV, seriesCSV } from './report/annual.js';
+export { summarise, compareRuns } from './analytics/stats.js';
+export { LAYERS, LAYER_BY_ID } from './world/layers.js';
