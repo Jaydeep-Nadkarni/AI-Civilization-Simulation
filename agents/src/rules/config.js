@@ -3,6 +3,7 @@ export const RULE_DEFAULTS = {
   reserve: 14000000, // money discretionary projects may not touch
   crisisReserve: 6000000, // extra kept for shocks until late in the year
   maxProjects: 6, // public projects under way at once
+  crewStretch: 1.5, // wait when projects need this many times the crews at work
   spendShare: 0.34, // largest share of spare money committed in one decision
   finishMargin: 35, // days a building must have left to pay back after opening
   healthAccess: 66, medicineDays: 16, pupilLoad: 0.97, foodCover: 11, foodSecurity: 70, reserveMargin: 9, reservoirLevel: 40, vacancyRate: 3.5,

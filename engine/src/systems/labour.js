@@ -28,7 +28,8 @@ function privateDemand(c) {
     industrial: cap.jobs.industry * clamp(ind * k, 0.1, 1),
     commercial: cap.jobs.commerce * clamp(com * k, 0.2, 1),
     transport: cap.jobs.transport * clamp(freight * k, 0.3, 1),
-    construction: 10 + v.infra.crewDemand * clamp(k, 0.5, 1),
+    // Building crews are a limited trade: at most about a seventh of the workforce.
+    construction: 10 + Math.min(v.infra.crewDemand * clamp(k, 0.5, 1), v.labour.force * 0.14),
   };
 }
 

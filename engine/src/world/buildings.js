@@ -96,13 +96,18 @@ export const publicRoadTiles = (t) => t.roads.reduce((s, r) => s + (r.kind === '
 export const capacityFactor = (b) => (b.condition >= 60 ? 1 : clamp(0.35 + b.condition / 92, 0.35, 1));
 
 /** Sum the capacities of everything in service, plus the headcounts derived from them. */
+const LIFELINE = new Set(['energy', 'water', 'health']);
 export function aggregateCapacity(t) {
   const cap = { homes: 0, homesPublic: 0, green: 0, trees: 0, jobs: { agriculture: 0, industry: 0, commerce: 0, transport: 0 }, energy: 0, upkeepPublic: 0, upkeepPrivate: 0, pollution: 0, land: 0, operational: 0, active: 0, damaged: 0, propertyValue: 0, firms: 0, publicValue: 0, publicCondition: 0, homesBuilding: 0, homesDamaged: 0, staff: {}, publicJobs: 0 };
   for (const b of t.buildings) {
     const def = CATALOGUE[b.type];
     cap.land += b.w * b.h;
     if (b.status === STATUS.APPROVED || b.status === STATUS.BUILDING) { cap.active += 1; cap.homesBuilding += def.effects.homes ?? 0; continue; }
-    if (b.status === STATUS.DAMAGED) { cap.damaged += 1; cap.homesDamaged += def.effects.homes ?? 0; continue; }
+    if (b.status === STATUS.DAMAGED) { cap.damaged += 1; cap.homesDamaged += def.effects.homes ?? 0;
+      // Lifeline plants limp along on what still works; everything else is closed until repaired.
+      if (LIFELINE.has(def.fn)) for (const key in def.effects) cap[key] = (cap[key] ?? 0) + def.effects[key] * 0.4;
+      continue;
+    }
     if (b.status !== STATUS.OPERATIONAL) continue;
     cap.operational += 1;
     const f = capacityFactor(b);

@@ -4,6 +4,8 @@ import { findSite } from '../world/siting.js';
 import { clamp, safeDiv, saturate } from '../core/util.js';
 import { transfer } from '../core/ledger.js';
 
+const VALUE_ADDED = 0.4;
+
 /** Price of building something today, before corruption and overruns. */
 export const quote = (v, cost, mods) => cost * (1 + v.infra.materialShare * (v.infra.materialsIndex / 100 - 1) + (1 - v.infra.materialShare) * (v.labour.wageIndex / 100 - 1)) * (1 + (mods?.['construction.cost'] ?? 0));
 
@@ -102,7 +104,8 @@ export function stepConstruction(c) {
   inf.activeProjects = active.filter((b) => b.progress < 1).length + t.works.length;
   inf.projectDelay = lateN ? Math.min(400, late / lateN) : 0;
   inf.costOverrun = planned > 0 ? (overrun / planned - 1) * 100 + s.leakShare * 55 : 0;
-  v.econ.gvaConstruction = work * (1 - inf.materialShare);
+  // Labour and builders' margin. The rest is materials, plant hire and outside services.
+  v.econ.gvaConstruction = work * VALUE_ADDED;
   v.econ.publicInvestment = publicPaid; v.econ.privateInvestment = privatePaid;
   s.capitalLeak = leak;
   return c;

@@ -6,7 +6,7 @@ import { getParam } from '../registry/index.js';
 const K = (id, name, param, unit, better, range, o = {}) => ({ id, name, param, unit, better, range, ...o });
 export const KPIS = [
   K('gdp', 'GDP', 'econ.gdpReal', 'INR/yr', 'high', [0.6, 1.6], { per: 'base', money: true }),
-  K('gdp_growth', 'GDP growth', 'econ.gdpGrowth', '%', 'high', [-30, 45]),
+  K('gdp_growth', 'GDP growth', 'econ.gdpGrowth', '%', 'high', [-30, 60]),
   K('gdp_per_capita', 'GDP per person', 'econ.gdpPerCapita', 'INR/yr', 'high', [0.6, 1.5], { per: 'base', money: true }),
   K('treasury', 'Treasury', 'fin.treasury', 'INR', 'high', [0, 150000000], { money: true }),
   K('employment', 'Employment', 'labour.employmentRate', '%', 'high', [70, 98]),
