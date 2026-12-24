@@ -95,6 +95,8 @@ export class Manager {
   }
   async periods(id, kind) { const h = await this.history(id); return periodsUpTo(kind, h.days).map((p) => buildPeriod(p, h.towns)); }
 
+  /** Start (or resume) testing the decisions of a finished run. Results already measured are kept. */
+  startTests(id) { if (!this.progress.has(id)) this.#background(this.testDecisions(id)); }
   /** Measure the larger decisions by replaying the year without each one. */
   async testDecisions(id) {
     if (this.progress.has(id)) return; const h = await this.history(id); const tests = h.towns.flatMap((t) => t.decisions.filter((d) => d.effect === null && d.results.some((r) => r.status !== 'rejected')).sort((a, b) => decisionWeight(b) - decisionWeight(a)).slice(0, this.testsPerTown).map((d) => ({ town: t.id, day: d.day, decision: d.id }))); if (!tests.length) return;

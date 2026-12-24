@@ -37,6 +37,7 @@ export function runRoutes({ store, manager }) {
   r.get('/:id/events', async (req, res) => { const run = await get(req.params.id); const day = manager.live.get(run.id)?.day ?? run.day; res.json(await store.events(run.id, day)); });
   r.get('/:id/view/:name', async (req, res) => { res.json(await manager.view(req.params.id, req.params.name, { town: req.query.town, building: req.query.building })); });
 
+  r.post('/:id/analysis', async (req, res) => { const run = await get(req.params.id); if (run.status !== 'finished') throw new BadInput('Decisions can be tested once the year is complete'); manager.startTests(run.id); res.status(202).json({ ok: true }); });
   r.get('/:id/report', async (req, res) => { res.json(await manager.report(req.params.id)); });
   r.get('/:id/periods/:kind', async (req, res) => { if (!['week', 'month', 'quarter'].includes(req.params.kind)) throw new BadInput('Unknown period'); res.json(await manager.periods(req.params.id, req.params.kind)); });
   r.get('/:id/export/:file', async (req, res) => {
