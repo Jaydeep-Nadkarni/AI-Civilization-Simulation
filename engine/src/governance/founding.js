@@ -79,6 +79,7 @@ export function sanitiseFounding(raw, fallbackName) {
   }).filter((d, i) => { if (d.functions.length) return true; notes.push(`department ${i + 1} (${d.name}): no functions, not created`); return false; });
   if (!departments.length) return { ok: false, notes: [...notes, 'At least one department with valid functions is required'] };
   const missing = FUNCTION_IDS.filter((f) => !taken.has(f));
+  if (!raw.military?.allowed) missing.splice(0, missing.length, ...missing.filter((id) => id !== 'defence'));
   if (missing.length) notes.push(`No department covers: ${missing.join(', ')}`);
 
   const positions = (Array.isArray(raw.positions) ? raw.positions : []).slice(0, 14).map((p, i) => ({
