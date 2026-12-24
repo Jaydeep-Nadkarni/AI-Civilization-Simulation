@@ -11,7 +11,7 @@ const MAX_UNSAVED = 80;
 
 const abort = new AbortController(); const waiters = new Set(); const wake = () => { for (const w of [...waiters]) w(); };
 const nap = (ms) => new Promise((ok) => { const done = () => { clearTimeout(t); waiters.delete(done); ok(); }; const t = setTimeout(done, ms); waiters.add(done); });
-let mode = 'paused'; let speed = workerData.speed ?? 1; let until = null; let looping = false; let sent = 0; let saved = 0; let lastState = 0; let lastPost = 0; let sinceState = 0; let nextKeep = 30;
+let mode = 'paused'; let speed = workerData.speed ?? 1; let until = null; let looping = false; let sent = 0; let saved = 0; let lastState = 0; let lastPost = 0; let sinceState = 0; let nextKeep = 30; let dirty = false;
 
 const empty = () => ({ foundings: [], maps: [], days: [], decisions: [], forecasts: [], calls: [] }); let out = empty();
 const emit = (kind, x) => {
@@ -26,9 +26,10 @@ const opts = { controllers: workerData.controllers, options: workerData.options,
 const runner = workerData.state ? Runner.restore({ state: workerData.state, ...opts }) : new Runner({ config: workerData.config, ...opts });
 
 function post(force = false) {
-  const now = Date.now(); if (!out.days.length && !out.foundings.length) return; if (!force && now - lastPost < 90) return;
+  const now = Date.now(); if (!out.days.length && !out.foundings.length && !(force && dirty)) return; if (!force && now - lastPost < 90) return;
   const paid = out.calls.some((c) => c.provider !== 'Mock'); const need = force || paid || now - lastState > 1000 || sinceState >= 25 || runner.sim.done; const batch = { ...out, day: runner.sim.day, state: null, keep: false };
   if (need) { batch.state = gzipSync(JSON.stringify(runner.checkpoint()), { level: 1 }); batch.keep = runner.sim.day >= nextKeep; if (batch.keep) nextKeep = Math.floor(runner.sim.day / 30) * 30 + 30; lastState = now; sinceState = 0; }
+  dirty = !need;
   out = empty(); lastPost = now; sent = runner.sim.day; parentPort.postMessage({ t: 'batch', batch });
 }
 const status = (s, reason = null) => parentPort.postMessage({ t: 'status', status: s, reason, day: runner.sim.day, speed });
