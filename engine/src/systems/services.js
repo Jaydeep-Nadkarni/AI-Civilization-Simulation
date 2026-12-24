@@ -133,7 +133,7 @@ export function stepHousing(c) {
   h.vacancyRate = safeDiv(h.vacant, h.units) * 100;
   h.homeless = Math.max(0, v.pop.households - h.units);
   h.demandPressure = safeDiv(v.pop.households, h.units, 2);
-  v.pop.displaced = Math.round(Math.min(h.homeless, t.s.homesLost ?? 0) * v.pop.householdSize);
+  v.pop.displaced = Math.round(Math.min(h.homeless, cap.homesDamaged) * v.pop.householdSize);
   h.crowding = toward(h.crowding, clamp(4 + Math.max(0, 5 - h.vacancyRate) * 1.4 + safeDiv(h.homeless, v.pop.households) * 230 - 3 * saturate(t.eff.housing, 6000), 0, 100), 0.08);
   h.propertyValue = cap.propertyValue * (h.priceIndex / 100);
   h.quality = toward(h.quality, clamp(24 + 0.14 * v.water.coverage + 0.12 * v.energy.coverage + 18 * saturate(t.eff.housing, 5200) + 0.12 * v.infra.condition + t.mod['disaster.building'] * 0.1, 0, 100), 0.03);

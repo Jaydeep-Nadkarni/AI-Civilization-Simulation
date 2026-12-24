@@ -1,8 +1,8 @@
 import { rand, randNormal } from '../core/rng.js';
 import { clamp } from '../core/util.js';
 
-const FIRST = ['Aarav', 'Meera', 'Kabir', 'Anika', 'Rohan', 'Ishita', 'Vikram', 'Leela', 'Arjun', 'Nandini', 'Farhan', 'Zoya', 'Samuel', 'Grace', 'Tenzin', 'Pema', 'Harpreet', 'Simran', 'Dev', 'Kavya', 'Imran', 'Sana', 'Thomas', 'Asha', 'Ravi', 'Usha', 'Kiran', 'Lakshmi', 'Nikhil', 'Tara', 'Omar', 'Divya'];
-const LAST = ['Rao', 'Iyer', 'Khan', 'Menon', 'Singh', 'Das', 'Patel', 'Bose', 'Reddy', 'Kaur', 'Fernandes', 'Sharma', 'Nair', 'Mehta', 'Ghosh', 'Joshi', 'Pillai', 'Lama', 'Shah', 'Verma', 'Kulkarni', 'Mathew', 'Ansari', 'Chawla', 'Dutta', 'Gill', 'Hegde', 'Saxena'];
+const FIRST = ['Aarav', 'Meera', 'Anika', 'Rohan', 'Ishita', 'Vikram', 'Leela', 'Arjun', 'Nandini', 'Farhan', 'Zoya', 'Samuel', 'Grace', 'Tenzin', 'Pema', 'Harpreet', 'Simran', 'Dev', 'Kavya', 'Imran', 'Sana', 'Thomas', 'Asha', 'Ravi', 'Usha', 'Kiran', 'Lakshmi', 'Nikhil', 'Tara', 'Omar', 'Divya'];
+const LAST = ['Rao', 'Iyer', 'Menon', 'Singh', 'Das', 'Patel', 'Bose', 'Reddy', 'Kaur', 'Fernandes', 'Sharma', 'Nair', 'Mehta', 'Ghosh', 'Joshi', 'Pillai', 'Lama', 'Shah', 'Verma', 'Kulkarni', 'Mathew', 'Ansari', 'Chawla', 'Dutta', 'Gill', 'Hegde', 'Saxena'];
 
 // Ability and integrity by how a person was chosen: [ability mean, sd, integrity mean, sd].
 // Modelling assumption, stated openly in docs/GOVERNANCE.md. No route dominates on both.
