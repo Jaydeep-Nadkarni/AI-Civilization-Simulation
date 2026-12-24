@@ -38,6 +38,7 @@ export function buildObservation(s, m, opening) {
     town: s.name, id: s.town, day: s.day, date: s.date, days_left: s.daysLeft,
     score: { now: sig(s.score.total), change: m.seenScore === undefined ? undefined : sig(s.score.total - m.seenScore), weakest: KPIS.map((q) => [q.id, Math.round(s.score.parts[q.id])]).sort((a, b) => a[1] - b[1]).slice(0, 4), penalties: Object.keys(s.score.penalties).length ? Object.fromEntries(Object.entries(s.score.penalties).map(([a, b]) => [a, sig(b)])) : undefined },
     money: { free_to_spend: Math.round(s.funds.free), reserve_floor: s.funds.floor, committed_to_projects: Math.round(s.funds.committed), can_borrow: Math.round(s.v.fin.debtCeiling), building_price_index: sig(price) },
+    construction: { crews: Math.round(s.v.infra.crew), crews_projects_could_use: Math.round(s.v.infra.crewDemand), public_projects: s.projects.filter((p) => p.owner === 'public').length },
     alerts: s.warnings.slice(0, 9).map((w) => `${w.severity}: ${w.text}`), state: core(s, m), moved: movers(s, m),
     crises: s.crises.map((c) => ({ id: c.id, kind: c.kind, days: s.day - c.since, severity: sig(c.severity), relief: sig(c.relief), causes: c.causes })), world: s.events.map((e) => (e.forecast ? `${e.name} expected around day ${e.start}` : `${e.name} since day ${e.start}, severity ${sig(e.severity)}: ${e.text}`)),
     opportunities: s.opportunities.map((x) => ({ event_id: x.id, name: x.name, cost: Math.round(x.cost), offer_ends_day: x.expires, takes_days: x.delay, lasts_days: x.lasts, effects: x.effects })),

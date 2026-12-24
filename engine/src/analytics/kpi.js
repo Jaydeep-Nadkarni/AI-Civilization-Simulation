@@ -5,12 +5,12 @@ import { getParam } from '../registry/index.js';
 // depends on how the other towns did. `per: 'base'` means relative to the day-0 value.
 const K = (id, name, param, unit, better, range, o = {}) => ({ id, name, param, unit, better, range, ...o });
 export const KPIS = [
-  K('gdp', 'GDP', 'econ.gdpReal', 'INR/yr', 'high', [0.6, 1.6], { per: 'base', money: true }),
-  K('gdp_growth', 'GDP growth', 'econ.gdpGrowth', '%', 'high', [-30, 60]),
-  K('gdp_per_capita', 'GDP per person', 'econ.gdpPerCapita', 'INR/yr', 'high', [0.6, 1.5], { per: 'base', money: true }),
+  K('gdp', 'GDP', 'econ.gdpReal', 'INR/yr', 'high', [0.6, 1.9], { per: 'base', money: true }),
+  K('gdp_growth', 'GDP growth', 'econ.gdpGrowth', '%', 'high', [-30, 90]),
+  K('gdp_per_capita', 'GDP per person', 'econ.gdpPerCapita', 'INR/yr', 'high', [0.6, 1.8], { per: 'base', money: true }),
   K('treasury', 'Treasury', 'fin.treasury', 'INR', 'high', [0, 150000000], { money: true }),
   K('employment', 'Employment', 'labour.employmentRate', '%', 'high', [70, 98]),
-  K('household_income', 'Household income', 'econ.householdIncome', 'INR/yr', 'high', [0.6, 1.5], { per: 'base', money: true }),
+  K('household_income', 'Household income', 'econ.householdIncome', 'INR/yr', 'high', [0.6, 1.8], { per: 'base', money: true }),
   K('poverty', 'Poverty', 'social.povertyRate', '%', 'low', [45, 2]),
   K('inflation', 'Inflation', 'econ.inflation', '%', 'target', [4, 14]),
   K('population_growth', 'Population growth', 'pop.growth', '%', 'high', [-10, 20]),
