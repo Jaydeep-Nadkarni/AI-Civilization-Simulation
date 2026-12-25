@@ -39,7 +39,10 @@ export function stepSpending(c) {
   const { t, v } = c;
   const f = v.fin; const L = t.ledger; const s = t.s;
   let owed = 0; let paidTotal = 0;
-  const pay = (to, amount, cat, ref, fn) => { owed += amount; const p = transfer(L, 'treasury', to, amount, cat, ref, fn); paidTotal += p; return p; };
+  // Money for today's power is set aside first: customers pay for it the same day, and without it a town
+  // short of cash would lose its economy as well.
+  const held = Math.min(s.fuelNeed ?? 0, f.treasury * 0.6);
+  const pay = (to, amount, cat, ref, fn) => { owed += amount; const p = transfer(L, 'treasury', to, Math.min(amount, Math.max(0, toINR(L.bal.treasury) - held)), cat, ref, fn); paidTotal += p; return p; };
 
   // Wages
   const byJob = { admin: 'administration', police: 'safety', military: 'defence', emergency: 'safety', teachers: 'education', doctors: 'health', nurses: 'health', engineers: 'infrastructure', scientists: 'research' };

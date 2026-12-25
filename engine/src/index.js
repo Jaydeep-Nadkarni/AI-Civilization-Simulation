@@ -15,7 +15,7 @@ export { sanitiseFounding, FRANCHISE, LAWMAKING, COURT_TYPES, SECTIONS } from '.
 export { SELECTION_IDS } from './governance/people.js';
 export { TREATIES } from './governance/diplomacy.js';
 export { EVENTS } from './events/catalogue.js';
-export { dateOf, isMonthEnd, isQuarterEnd, isWeekEnd, nextMonthStart, MONTHS, YEAR_DAYS } from './core/calendar.js';
+export { dateOf, isMonthEnd, isQuarterEnd, isWeekEnd, nextMonthStart, nextYearStart, yearOf, isYearEnd, MONTHS, YEAR_DAYS, MAX_DAYS } from './core/calendar.js';
 export { formatINR } from './core/util.js';
 export { buildReport, reportCSV, seriesCSV } from './report/annual.js';
 export { summarise, compareRuns } from './analytics/stats.js';

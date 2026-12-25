@@ -13,7 +13,7 @@ export const normalRain = (day) => seasonal(RAIN, day);
 const MARKETS = ['food', 'fuel', 'materials', 'goods', 'demand', 'investor'];
 const VOL = { food: 0.55, fuel: 0.85, materials: 0.55, goods: 0.25, demand: 0.45, investor: 0.9 };
 
-/** Draw the year's events up front from the seed. Decisions cannot influence them. */
+/** Draw the events of every year up front from the seed. Decisions cannot influence them. */
 export function buildSchedule(seed, eventRate = 1, days = YEAR_DAYS) {
   const out = []; let id = 1;
   const r = (label, i = 0) => rand(seed, 'schedule', 0, label, i);
@@ -25,22 +25,22 @@ export function buildSchedule(seed, eventRate = 1, days = YEAR_DAYS) {
     def.follows.forEach(([next, p, lo, hi, share], i) => {
       if (r('follow', k * 10 + i) > p * (0.55 + 0.6 * severity)) return;
       const at = start + Math.round(lerp(lo, hi, r('follow-lag', k * 10 + i)));
-      if (at < days - 5 && out.length < 60) place(next, at, clamp(severity * share * (0.85 + 0.35 * r('follow-sev', k * 10 + i)), 0.25, 1), e.id);
+      if (at < days - 5 && out.length < 60 * Math.ceil(days / YEAR_DAYS)) place(next, at, clamp(severity * share * (0.85 + 0.35 * r('follow-sev', k * 10 + i)), 0.25, 1), e.id);
     });
     return e;
   };
-  EVENT_TYPES.forEach((type, n) => {
+  for (let from = 0, y = 0; from < days; from += YEAR_DAYS, y += 1) EVENT_TYPES.forEach((type) => {
+    const left = Math.min(YEAR_DAYS, days - from); if (y && left < 30) return; const key = (label) => (y ? `${label}-y${y + 1}` : label);
     const def = EVENTS[type]; const rate = def.rate * eventRate;
-    // At most two of a kind per year; the first 12 days stay quiet so every government can form.
-    const count = (r(`count-${type}`) < 1 - Math.exp(-rate) ? 1 : 0) + (r(`second-${type}`) < (1 - Math.exp(-rate)) * 0.25 ? 1 : 0);
+    // At most two of a kind per year; the first 12 days of a run stay quiet so every government can form.
+    const count = (r(key(`count-${type}`)) < 1 - Math.exp(-rate) ? 1 : 0) + (r(key(`second-${type}`)) < (1 - Math.exp(-rate)) * 0.25 ? 1 : 0);
     for (let i = 0; i < count; i++) {
-      const [lo, hi] = def.season ?? [13, days - 20];
-      const start = Math.round(lerp(Math.max(13, lo), Math.min(days - 8, hi), r(`day-${type}`, i)));
-      const severity = lerp(def.severity[0], def.severity[1], r(`severity-${type}`, i) ** 1.15);
+      const [lo, hi] = def.season ?? [y ? 1 : 13, left - 20];
+      const start = from + Math.round(lerp(Math.max(y ? 1 : 13, lo), Math.min(left - 8, hi), r(key(`day-${type}`), i)));
+      const severity = lerp(def.severity[0], def.severity[1], r(key(`severity-${type}`), i) ** 1.15);
       if (out.some((e) => e.type === type && Math.abs(e.start - start) < 45)) continue;
       place(type, start, severity, null);
     }
-    void n;
   });
   return out.sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
 }

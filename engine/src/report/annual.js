@@ -52,7 +52,7 @@ const crisisScore = (c, base) => 100 - 6 * safeDiv(c.excessDeaths, 5) - 0.22 * c
 function narrative(town, facts, crises, ctx) {
   const s = town.series; const k = (id) => first(s, id); const e = (id) => last(s, id); const out = [];
   const pct = (a, b) => (a ? ((b / a - 1) * 100).toFixed(1) : '0');
-  const kpis = KPIS.map((q) => { const p = normalise(q, getParam(town.state.v, q.param), town.base[q.id]); const p0 = normalise(q, town.base[q.id], town.base[q.id]); return { q, change: p - p0, p }; });
+  const kpis = KPIS.map((q) => { const p = normalise(q, getParam(town.state.v, q.param), town.base[q.id], town.series.length - 1); const p0 = normalise(q, town.base[q.id], town.base[q.id]); return { q, change: p - p0, p }; });
   const up = [...kpis].sort((a, b) => b.change - a.change).filter((x) => x.change > 2).slice(0, 3); const down = [...kpis].sort((a, b) => a.change - b.change).filter((x) => x.change < -2).slice(0, 3);
   out.push(`Real GDP moved ${pct(k('econ.gdpReal'), e('econ.gdpReal'))}% and the treasury went from ${formatINR(k('fin.treasury'))} to ${formatINR(e('fin.treasury'))}, with ${formatINR(total(s, 'fin.expCapital'))} spent on building and repair and ${formatINR(e('fin.debt'))} of debt at the end.`);
   if (up.length) out.push(`The largest gains were in ${up.map((x) => `${lowerFirst(x.q.name)} (+${x.change.toFixed(0)} points)`).join(', ')}.`);

@@ -1,3 +1,4 @@
+import { yearAgo } from '../sim/aggregate.js';
 import { poisson } from '../core/rng.js';
 import { clamp, pushWindow, sum, toward } from '../core/util.js';
 
@@ -83,7 +84,7 @@ export function stepPopulation(c) {
   p.cumBirths += p.birthsToday; p.cumDeaths += p.deathsToday; p.cumImmigrants += p.immigrants; p.cumEmigrants += p.emigrants;
   pushWindow(t.s.migration, p.immigrants - p.emigrants, 30);
   p.netMigration30 = sum(t.s.migration);
-  p.growth = (p.total / t.s.basePopulation - 1) * 100;
+  if (!c.warm) p.growth = (p.total / yearAgo((t.s.popYear ??= []), p.total, t.s.basePopulation) - 1) * 100;
   p.households = Math.ceil(p.total / p.householdSize);
   const working = p.age18to34 + p.age35to59;
   p.dependency = working > 0 ? ((p.total - working) / working) * 100 : 0;

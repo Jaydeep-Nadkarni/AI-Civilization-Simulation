@@ -1,6 +1,6 @@
 import { rand } from '../core/rng.js';
 import { clone } from '../core/util.js';
-import { dateOf, YEAR_DAYS } from '../core/calendar.js';
+import { dateOf, MAX_DAYS } from '../core/calendar.js';
 import { ledgerSum, toPaise, transfer } from '../core/ledger.js';
 import { PARAM_BY_ID, setParam } from '../registry/index.js';
 import { aggregateCapacity, publicRoadTiles } from '../world/buildings.js';
@@ -30,7 +30,7 @@ import { checkTown, checkSim } from './invariants.js';
 export const TOWNS = [
   { id: 'alpha', name: 'Alpha', variant: 0 }, { id: 'beta', name: 'Beta', variant: 1 }, { id: 'gamma', name: 'Gamma', variant: 2 }, { id: 'delta', name: 'Delta', variant: 3 },
 ];
-export const DEFAULT_CONFIG = { seed: 'four-towns', days: YEAR_DAYS, eventRate: 1, diplomacy: true, weights: DEFAULT_WEIGHTS, maxActions: 12, warmup: 30 };
+export const DEFAULT_CONFIG = { seed: 'four-towns', days: MAX_DAYS, eventRate: 1, diplomacy: true, weights: DEFAULT_WEIGHTS, maxActions: 12, warmup: 30 };
 export class InvariantError extends Error { constructor(day, list) { super(`Invariant violated on day ${day}: ${list.join('; ')}`); this.name = 'InvariantError'; this.day = day; this.list = list; } }
 
 const START = { age0to5: 92, age6to17: 198, age18to34: 322, age35to59: 290, age60plus: 98 };
@@ -111,7 +111,7 @@ export class Simulation {
       const L = t.ledger; for (const a in OPENING) L.bal[a] = toPaise(OPENING[a]); L.entries = []; L.seq = 0; L.totals = {}; L.byFunction = {};
       Object.assign(v.fin, { treasury: OPENING.treasury, householdSavings: OPENING.households, firmCash: OPENING.firms, cumRevenue: 0, cumExpenditure: 0, cumCapital: 0, cumLeakage: 0, privateDebt: 0 });
       Object.assign(v.env, { cumCarbon: 0 }); Object.assign(v.disaster, { cumDamage: 0, crises: 0, crisisDays: 0 }); Object.assign(v.tech, { patents: 0 }); v.gov.caseBacklog = 12;
-      Object.assign(s, { basket0: undefined, cpi: [100], caseAcc: 0, doneAcc: 0, migration: [], ageing: [0, 0, 0, 0] }); v.econ.cpi = 100; v.econ.inflation = 4; v.econ.expectedInflation = 4; v.econ.inflationMomentum = 4;
+      Object.assign(s, { basket0: undefined, cpi: [100], gdpYear: [], popYear: [], caseAcc: 0, doneAcc: 0, migration: [], ageing: [0, 0, 0, 0] }); v.econ.cpi = 100; v.econ.inflation = 4; v.econ.expectedInflation = 4; v.econ.inflationMomentum = 4;
       v.labour.wageIndex = 100; v.labour.realWage = 100;
       v.econ.gdpReal = v.econ.gdpNominal; v.econ.gdpBase = v.econ.gdpNominal; v.econ.gdpGrowth = 0; v.econ.gdpPerCapita = v.econ.gdpNominal / POPULATION; s.baseIncome = v.econ.householdIncome;
       t.log = []; t.spatial = []; t.queue = []; t.trend = {}; recordTrend(t);
@@ -141,7 +141,7 @@ export class Simulation {
     for (const t of list) { const r = runDay(this, t, day, { decision: decisions[t.id] ?? null }); ctx[t.id] = r.c; out[t.id] = { results: r.results }; }
     // Books close after every town has acted, because agreements can move money between towns.
     const bad = [];
-    for (const t of list) { endDay(this, t, ctx[t.id]); bad.push(...checkTown(t, this.openingSum[t.id])); this.scores[t.id] = score(t.v, this.base[t.id], this.config.weights); recordTrend(t); }
+    for (const t of list) { endDay(this, t, ctx[t.id]); bad.push(...checkTown(t, this.openingSum[t.id])); this.scores[t.id] = score(t.v, this.base[t.id], this.config.weights, day); recordTrend(t); }
     bad.push(...checkSim(this));
     this.day = day;
     if (bad.length) throw new InvariantError(day, bad);

@@ -1,4 +1,4 @@
-// Scripted stand-ins for AI models. They let a full year run without a key or a bill. Each reads
+// Scripted stand-ins for AI models. They let a full run finish without a key or a bill. Each reads
 // only the observation text a real model would get and answers with JSON text through the same
 // parser, validator and limits. They are not AI, and reports say so.
 

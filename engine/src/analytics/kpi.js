@@ -1,19 +1,22 @@
 import { clamp } from '../core/util.js';
+import { YEAR_DAYS } from '../core/calendar.js';
 import { getParam } from '../registry/index.js';
 
 // Fifteen headline indicators. `range` maps a value to 0-100 with fixed end points, so a score never
-// depends on how the other towns did. `per: 'base'` means relative to the day-0 value.
+// depends on how the other towns did. `per: 'base'` means relative to the day-0 value. A long run needs
+// a moving yardstick: after the first year the base rises by `rise` a year, and `later` replaces the
+// range over the second year, because a mature town cannot repeat the growth of its founding year.
 const K = (id, name, param, unit, better, range, o = {}) => ({ id, name, param, unit, better, range, ...o });
 export const KPIS = [
-  K('gdp', 'GDP', 'econ.gdpReal', 'INR/yr', 'high', [0.6, 1.9], { per: 'base', money: true }),
-  K('gdp_growth', 'GDP growth', 'econ.gdpGrowth', '%', 'high', [-30, 90]),
-  K('gdp_per_capita', 'GDP per person', 'econ.gdpPerCapita', 'INR/yr', 'high', [0.6, 1.8], { per: 'base', money: true }),
+  K('gdp', 'GDP', 'econ.gdpReal', 'INR/yr', 'high', [0.6, 1.9], { per: 'base', rise: 0.07, money: true }),
+  K('gdp_growth', 'GDP growth', 'econ.gdpGrowth', '%', 'high', [-30, 90], { later: [-12, 15] }),
+  K('gdp_per_capita', 'GDP per person', 'econ.gdpPerCapita', 'INR/yr', 'high', [0.6, 1.8], { per: 'base', rise: 0.02, money: true }),
   K('treasury', 'Treasury', 'fin.treasury', 'INR', 'high', [0, 150000000], { money: true }),
   K('employment', 'Employment', 'labour.employmentRate', '%', 'high', [70, 98]),
-  K('household_income', 'Household income', 'econ.householdIncome', 'INR/yr', 'high', [0.6, 1.8], { per: 'base', money: true }),
+  K('household_income', 'Household income', 'econ.householdIncome', 'INR/yr', 'high', [0.6, 1.8], { per: 'base', rise: 0.02, money: true }),
   K('poverty', 'Poverty', 'social.povertyRate', '%', 'low', [45, 2]),
   K('inflation', 'Inflation', 'econ.inflation', '%', 'target', [4, 14]),
-  K('population_growth', 'Population growth', 'pop.growth', '%', 'high', [-10, 20]),
+  K('population_growth', 'Population growth', 'pop.growth', '%', 'high', [-10, 20], { later: [-8, 10] }),
   K('health', 'Health', 'health.index', 'index', 'high', [20, 90]),
   K('education', 'Education', 'edu.index', 'index', 'high', [20, 90]),
   K('infrastructure', 'Infrastructure', 'infra.index', 'index', 'high', [20, 90]),
@@ -34,26 +37,30 @@ export const PENALTIES = [
   { id: 'health', name: 'Health crisis', param: 'health.index', from: 35, per: 0.4, max: 8, dir: -1, text: 'Health index below 35' },
 ];
 
-export function normalise(kpi, x, base) {
+export function normalise(kpi, x, base, day = 0) {
+  const later = Math.max(0, day / YEAR_DAYS - 1); const shift = kpi.later ? Math.min(1, later) : 0;
+  const [lo, hi] = shift ? kpi.range.map((r, i) => r + (kpi.later[i] - r) * shift) : kpi.range;
   if (kpi.better === 'target') return clamp(100 * (1 - Math.max(0, Math.abs(x - kpi.range[0]) - 1) / kpi.range[1]), 0, 100);
-  const y = kpi.per === 'base' ? x / Math.max(1e-9, base) : x;
-  return clamp(((y - kpi.range[0]) / (kpi.range[1] - kpi.range[0])) * 100, 0, 100);
+  const y = kpi.per === 'base' ? x / Math.max(1e-9, base * (1 + (kpi.rise ?? 0)) ** later) : x;
+  return clamp(((y - lo) / (hi - lo)) * 100, 0, 100);
 }
 
 export const kpiValues = (v) => Object.fromEntries(KPIS.map((k) => [k.id, getParam(v, k.param)]));
 
 /** Transparent composite: weighted mean of normalised indicators less capped penalties. */
-export function score(v, base, weights = DEFAULT_WEIGHTS) {
+export function score(v, base, weights = DEFAULT_WEIGHTS, day = 0) {
   const parts = {}; let sum = 0; let total = 0;
-  for (const k of KPIS) { const w = weights[k.id] ?? 0; const n = normalise(k, getParam(v, k.param), base[k.id]); parts[k.id] = n; sum += n * w; total += w; }
+  for (const k of KPIS) { const w = weights[k.id] ?? 0; const n = normalise(k, getParam(v, k.param), base[k.id], day); parts[k.id] = n; sum += n * w; total += w; }
   const penalties = {}; let off = 0;
   for (const p of PENALTIES) { const over = Math.max(0, (getParam(v, p.param) - p.from) * p.dir); const x = Math.min(p.max, over * p.per); if (x > 0) { penalties[p.id] = x; off += x; } }
   const raw = total > 0 ? sum / total : 0;
   return { total: clamp(raw - off, 0, 100), raw, parts, penalties };
 }
 
-/** Final score: closing month counts 70%, the whole year 30%, so neither a last-day sprint nor a good start decides it. */
+/** Days in the closing stretch: a month, or a twelfth of a longer run. */
+export const closingDays = (days) => Math.max(30, Math.round(days / 12));
+/** Final score: the closing stretch counts 70%, the whole run 30%, so neither a last-day sprint nor a good start decides it. */
 export function finalScore(series) {
   const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
-  return 0.7 * mean(series.slice(-30)) + 0.3 * mean(series);
+  return 0.7 * mean(series.slice(-closingDays(series.length))) + 0.3 * mean(series);
 }

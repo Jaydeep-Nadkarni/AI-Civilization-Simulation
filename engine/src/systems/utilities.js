@@ -39,6 +39,7 @@ export function stepEnergy(c) {
   const wantImport = clamp(need - e.renewableOutput - e.thermalOutput, 0, importLimit);
   const paidGrid = transfer(L, 'treasury', 'external', wantImport * gridPrice, 'fuel', null, 'energy');
   e.gridImport = paidGrid / gridPrice;
+  t.s.fuelNeed = Math.min(Math.max(0, need - e.renewableOutput), e.thermalCapacity) * e.fuelPrice + wantImport * gridPrice;
 
   const supplied = (e.renewableOutput + e.thermalOutput + e.gridImport) * (1 - e.losses / 100);
   e.served = Math.min(e.demand, supplied);

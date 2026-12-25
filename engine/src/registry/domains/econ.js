@@ -4,7 +4,7 @@ export default domain('econ', 'Economy and GDP', (d) => {
   d.rate('gdpNominal', 'GDP, nominal annualised', 'INR/yr', 0, 0, null, 'Trailing 30-day average of daily GDP times 365.', 'gdpDaily', 'aggregate: 30-day mean x 365');
   d.rate('gdpReal', 'GDP, real annualised', 'INR/yr', 0, 0, null, 'Nominal GDP deflated to day-0 prices.', 'gdpNominal cpi', 'aggregate: nominal / (CPI/100)');
   d.stock('gdpBase', 'GDP at founding', 'INR/yr', 0, 0, null, 'Real GDP on day 0, the base for growth.', 'gdpReal', 'Set once at founding');
-  d.rate('gdpGrowth', 'GDP growth since founding', '%', 0, -100, null, 'Real GDP relative to day 0. On day 365 this is annual real growth.', 'gdpReal gdpBase', 'aggregate: real/base - 1');
+  d.rate('gdpGrowth', 'GDP growth, year on year', '%', 0, -100, null, 'Real GDP against its level 365 days earlier; during the first year, against day 0.', 'gdpReal gdpBase', 'aggregate: real / a year ago - 1');
   d.rate('gdpPerCapita', 'GDP per capita', 'INR/yr', 0, 0, null, 'Real annualised GDP per resident.', 'gdpReal pop.total', 'aggregate: real GDP / population');
   d.flow('gvaAgriculture', 'Agriculture value added', 'INR/day', 0, 0, null, 'Crop growth accrued today at farm-gate prices, less inputs.', 'agri.cropGrowth agri.farmGatePrice', 'agriculture: accrual basis (growing crops are work in progress)');
   d.flow('gvaIndustry', 'Industry value added', 'INR/day', 0, null, null, 'Factory output less raw materials, energy and water.', 'ind.output ind.materialCost', 'industry: output value - intermediate inputs');

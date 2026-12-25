@@ -1,7 +1,11 @@
 import { clamp, mean, pushWindow, safeDiv, sum } from '../core/util.js';
+import { YEAR_DAYS } from '../core/calendar.js';
 import { CATALOGUE, STATUS } from '../world/catalogue.js';
 
 const SECTORS = ['gvaAgriculture', 'gvaIndustry', 'gvaCommerce', 'gvaConstruction', 'gvaPublic', 'gvaUtilities', 'gvaHousing', 'gvaTransport'];
+
+/** The value a year earlier, or the founding value during the first year. Keeps one year of history. */
+export function yearAgo(window, today, founding) { const past = window.length >= YEAR_DAYS ? window[0] : founding; pushWindow(window, Math.round(today), YEAR_DAYS); return Math.max(1, past); }
 
 /** GDP, income and the two composite indices, from the day's flows. */
 export function aggregate(c) {
@@ -10,7 +14,7 @@ export function aggregate(c) {
   e.gdpDaily = sum(SECTORS.map((k) => e[k]));
   pushWindow(t.s.gdpWin, e.gdpDaily, 30); pushWindow(t.s.incomeWin, e.disposableIncome / Math.max(1, v.pop.households), 30);
   e.gdpNominal = mean(t.s.gdpWin) * 365; e.gdpReal = e.gdpNominal / (e.cpi / 100);
-  if (e.gdpBase > 0) e.gdpGrowth = (e.gdpReal / e.gdpBase - 1) * 100;
+  if (e.gdpBase > 0) e.gdpGrowth = (e.gdpReal / yearAgo((t.s.gdpYear ??= []), e.gdpReal, e.gdpBase) - 1) * 100;
   e.gdpPerCapita = e.gdpReal / Math.max(1, v.pop.total);
   e.householdIncome = (mean(t.s.incomeWin) * 365) / (e.cpi / 100);
   const total = Math.max(1, sum(parts)); const hhi = sum(parts.map((x) => (x / total) ** 2)); const floor = 1 / SECTORS.length;
